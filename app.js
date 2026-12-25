@@ -10,7 +10,7 @@ function contoh(){
  return {orang:[O('r','Rafael Rahun','L','','','Almarhum'),O('e','Emerensiana Gamut','P','','',''),
  O('fj','Fransiska Jemiarti','P','r','e'),O('fg','Felisima Grasilan','P','r','e'),O('fh','Frederikus Harapan','L','r','e'),
  O('bb','Bernadus Babul','L','',''),O('ta','Tarsisius Arif','L','',''),
- O('c1','Tesa','P','bb','fj'),O('c2','Gilberto','L','bb','fj'),O('c3','Nanda','L','bb','fj'),O('c4','Kamei','L','bb','fj'),O('c5','Alexa','P','ta','fg')],
+ O('c1','Tesa','P','bb','fj'),O('c2','Gilberto','L','bb','fj'),O('c3','Nanda','P','bb','fj'),O('c4','Kamei','L','bb','fj'),O('c5','Alexa','P','ta','fg')],
  nikah:[{a:'r',b:'e'},{a:'bb',b:'fj'},{a:'ta',b:'fg'}]};
 }
 function generasi(){
@@ -67,7 +67,7 @@ function detail(id){
  show(`<h3>${esc(o.nama)}</h3><p>Status: ${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}<br>Asal: ${esc(o.asal||'-')}<br>Alamat tempat tinggal: ${esc(o.alamat||'-')}<br>Ayah: ${names([by(o.ayah)].filter(Boolean))}<br>Ibu: ${names([by(o.ibu)].filter(Boolean))}<br>Pasangan: ${names(pas(id))}<br>Anak: ${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</p><div class="row act"></div>`);
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';save();render();detail(id)},'pri');
-  btn(o.jk==='P'?'Tambah suami':'Tambah istri',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
+  btn('Tambah Suami/Istri',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
   btn('Tambah anak',()=>form(null,o.jk==='P'?{ibu:id}:{ayah:id}));
   btn('Ubah data',()=>form(o));
   pas(id).forEach(p=>btn('Lepas pasangan: '+p.nama,()=>{if(confirm('Hapus hubungan pernikahan ini?')){D.nikah=D.nikah.filter(n=>!((n.a===id&&n.b===p.id)||(n.b===id&&n.a===p.id)));save();render();detail(id)}}));
@@ -83,7 +83,7 @@ function form(o,awal={},nikahDengan){
  const inp=(k,t)=>`<label>${t}<input name="${k}" value="${esc(d[k])}"${k==='nama'?' required':''}></label>`;
  const sel=(k,t,list)=>`<label>${t}<select name="${k}">${opt(list,d[k])}</select></label>`;
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
- ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${sel('ayah','Ayah',ortu('L'))}${sel('ibu','Ibu',ortu('P'))}
+ ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${nikahDengan?'':`<details${d.ayah||d.ibu?' open':''}><summary style="margin-top:10px">Orang tua (isi hanya untuk anggota keturunan)</summary>${sel('ayah','Ayah',ortu('L'))}${sel('ibu','Ibu',ortu('P'))}</details>`}
  ${nikahDengan?'':sel('tambah','Tambahkan pasangan yang sudah terdaftar',[['','Tidak ada'],...D.orang.filter(x=>x!==o).map(x=>[x.id,x.nama])])}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
  $('#batal').onclick=()=>dlg.close();
