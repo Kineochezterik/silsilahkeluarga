@@ -11,10 +11,10 @@ function mata(input){
 }
 // ikon berhasil: gelembung kaca dengan tanda centang (gaya ada di index.html)
 const CENTANG='<span class="centang" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6 12.500l4 4 8-9"/></svg></span>';
-function pesan(teks,{judul='Perhatian',ikon='⚠️',ok='Oke',batal,isian,otomatis}={}){
+function pesan(teks,{judul='Perhatian',ikon='⚠️',ok='Oke',batal,isian,token,otomatis}={}){
  return new Promise(selesai=>{
   const d=document.createElement('dialog');d.className='pop';
-  d.innerHTML=`<form method="dialog"><div class="ikon">${ikon}</div><h3></h3><p></p>${isian?'<input type="password" aria-label="Kata sandi baru" autocomplete="new-password">':''}<div class="aksi">${batal?`<button type="button">${typeof batal==='string'?batal:'Batal'}</button>`:''}<button class="pri">${ok}</button></div></form>`;
+  d.innerHTML=`<form method="dialog"><div class="ikon">${ikon}</div><h3></h3><p></p>${isian?`<input type="password" aria-label="${token?'Token GitHub':'Kata sandi baru'}" autocomplete="${token?'off':'new-password'}" autocapitalize="off" spellcheck="false">`:''}<div class="aksi">${batal?`<button type="button">${typeof batal==='string'?batal:'Batal'}</button>`:''}<button class="pri">${ok}</button></div></form>`;
   d.querySelector('h3').textContent=judul;d.querySelector('p').textContent=teks;
   const tutup=hasil=>{d.close();d.remove();selesai(hasil)};
   d.querySelector('form').onsubmit=e=>{e.preventDefault();tutup(isian?d.querySelector('input').value:true)};
@@ -159,7 +159,7 @@ function form(o,awal={},nikahDengan,induk){
  const inp=(k,t)=>`<label>${t}<input name="${k}" value="${esc(d[k])}"${k==='nama'?' required':''}></label>`;
  const sel=(k,t,list)=>`<label>${t}<select name="${k}">${opt(list,d[k])}</select></label>`;
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
- <label>No. telepon (opsional)<input name="hp" type="tel" value="${esc(d.hp)}"></label>${inp('fb','Nama pengguna atau link Facebook (opsional)')}${inp('ig','Nama pengguna atau link Instagram (opsional)')}<label>Foto profil (opsional)<input name="file" type="file" accept="image/*"></label>${d.foto?'<label><input name="buang" type="checkbox" style="width:auto"> Hapus foto</label>':''}
+ <label>No. telepon (opsional)<input name="hp" type="tel" value="${esc(d.hp)}"></label>${inp('fb','Link profil Facebook (opsional, salin dari profilnya)')}${inp('ig','Nama pengguna atau link Instagram (opsional)')}<label>Foto profil (opsional)<input name="file" type="file" accept="image/*"></label>${d.foto?'<label><input name="buang" type="checkbox" style="width:auto"> Hapus foto</label>':''}
  ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?(pas(induk).length>1?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt(pas(induk).map(x=>[x.id,x.nama]),pas(induk)[0].id)}</select></label>`:`<p>Orang tua: <b>${[by(induk),...pas(induk)].map(x=>esc(x.nama)).join(' dan ')}</b></p><input type="hidden" name="lain" value="${pas(induk)[0]?.id||''}">`):''}
  ${nikahDengan||induk||(o&&!o.ayah&&!o.ibu&&pas(o.id).length)?'':sel('ayah','Ayah',ortu('L'))+sel('ibu','Ibu',ortu('P'))}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
@@ -177,7 +177,7 @@ function form(o,awal={},nikahDengan,induk){
   render();dlg.close();beres(o?'Perubahan data '+t.nama+' berhasil disimpan.':t.nama+' berhasil ditambahkan.')};
 }
 $('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=()=>fit();
-$('#q').onchange=e=>{const o=D.orang.find(x=>x.nama.toLowerCase().includes(e.target.value.toLowerCase()));if(!o||!e.target.value)return;
+$('#q').onchange=e=>{const o=D.orang.find(x=>x.nama.toLowerCase().includes(e.target.value.toLowerCase()));if(!e.target.value)return;if(!o)return pesan('Nama "'+e.target.value+'" tidak ditemukan.');
  const el=$(`.p[data-id="${o.id}"]`),r=el.getBoundingClientRect(),w=view.getBoundingClientRect();
  v.x+=w.left+w.width/2-r.left-r.width/2;v.y+=w.top+w.height/3-r.top;move();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500);e.target.blur()};
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -226,10 +226,11 @@ function login(){
   const isian=$('#pw').value,tombol=dlg.querySelector('.pri');tombol.disabled=true;tombol.textContent='Memeriksa data…';
   const server=await ambil();if(server)terbit=server;
   // kata sandi ikut data server, kecuali HP ini punya perubahan yang belum terkirim
-  const sumber=await belumTerkirim(server)?lokal:terbit;
+  const sumber=!server||await belumTerkirim(server)?lokal||terbit:terbit;
   const sandi=sumber?.sandi||lokal?.sandi||await hash('rahun123');
   if(await hash(isian)!==sandi){tombol.disabled=false;tombol.textContent='Masuk';return pesan('Kata sandi salah')}
-  await samakan(server);mode(true);sukses('Anda masuk sebagai admin.','Login berhasil')};
+  await samakan(server);mode(true);sukses('Anda masuk sebagai admin.','Login berhasil');
+  if(localStorage.belumKirim&&localStorage.ghToken)terbitkan()};
 }
 $('#menu').onclick=()=>{
  if(!admin)return login();
@@ -254,11 +255,11 @@ navigator.storage?.persist?.();
 // saat aplikasi dibuka lagi, muat ulang sendiri bila file di server sudah berubah
 let tanda;
 async function cekBaru(){
- try{const t=(await Promise.all(['index.html','app.js','data.json'].map(f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.text():'')))).join('\n');
+ try{const t=(await Promise.all(['index.html','app.js','data.json'].map(f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.text():'')))).join('\n');
   if(tanda===undefined)tanda=t;
   else if(t!==tanda&&!admin&&!dlg.open)location.reload()}catch{}
 }
-if(location.protocol.startsWith('http')){cekBaru();addEventListener('online',cekBaru);setInterval(()=>{if(!document.hidden)cekBaru()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekBaru()});addEventListener('pageshow',e=>{if(e.persisted)cekBaru()})}
+if(location.protocol.startsWith('http')){cekBaru();addEventListener('online',cekBaru);setInterval(()=>{if(!document.hidden)cekBaru()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekBaru()});addEventListener('pageshow',e=>{if(e.persisted)cekBaru()})}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 
 // ===== Publikasi otomatis: kirim data.json ke GitHub setiap kali admin menyimpan =====
@@ -285,8 +286,8 @@ async function bacaGH(r,token){
 }
 async function ambil(){
  const r=repoGH(),token=localStorage.ghToken;
- if(r&&token)try{const x=await bacaGH(r,token);if(x.data?.orang)return x.data}catch{}
- try{const h=await fetch('data.json',{cache:'no-store'});if(h.ok){const d=await h.json();if(d.orang)return d}}catch{}
+ if(r&&token)try{const x=await bacaGH(r,token);if(x.data?.orang)return x.data}catch{if(lokal)return null}
+ try{const h=await fetch('data.json?segar='+Date.now(),{cache:'no-store'});if(h.ok){const d=await h.json();if(d.orang)return d}}catch{}
  return null;
 }
 async function belumTerkirim(server){
@@ -325,7 +326,7 @@ function terbitkan(){
    localStorage.dasar=await sidik(isi);terbit=isi;delete localStorage.belumKirim;
    if(!admin){D=salin(isi);merek();render()}
    sukses('Data terkirim ke server.','Terkirim');
-  }catch(e){pesan(typeof e==='number'?`GitHub menolak (kode ${e}). Periksa token dan izinnya.`:'Data tersimpan di HP ini, tetapi belum terkirim. Akan dicoba lagi saat online.')}
+  }catch(e){pesan(e===401?'Token di perangkat ini salah atau kedaluwarsa (401). Buka Menu admin, pilih Ganti token GitHub.':typeof e==='number'?`GitHub menolak (kode ${e}). Periksa token dan izinnya.`:'Data tersimpan di HP ini, tetapi belum terkirim. Akan dikirim saat online, atau saat Anda login admin lagi.')}
  });
 }
 const simpanLokal=save;
@@ -335,8 +336,15 @@ const menuLama=$('#menu').onclick;
 $('#menu').onclick=()=>{menuLama();if(!admin)return;
  btn(localStorage.ghToken?'Ganti token GitHub':'Aktifkan kirim otomatis',async()=>{
   if(!repoGH())return pesan('Buka aplikasi lewat alamat github.io terlebih dahulu.');
-  const t=await pesan('Tempel token GitHub Anda.',{judul:'Token GitHub',ikon:'🔑',ok:'Simpan',batal:1,isian:1});
-  if(!t)return;localStorage.ghToken=t.trim();terbitkan()});
+  const isian=await pesan('Tempel token GitHub Anda.',{judul:'Token GitHub',ikon:'🔑',ok:'Simpan',batal:1,isian:1,token:1});
+  if(!isian)return;
+  // buang spasi, baris baru, dan karakter tak terlihat yang sering ikut tersalin di HP
+  const t=isian.replace(/[\s\u200B-\u200D\u2060\uFEFF"']/g,'');
+  if(!/^(ghp_|github_pat_)\w+$/.test(t))return pesan('Ini bukan token GitHub. Token diawali ghp_ atau github_pat_. Salin ulang seluruhnya.');
+  try{const h=await fetch('https://api.github.com/user',{headers:kepalaGH(t),cache:'no-store'});
+   if(h.status===401)return pesan('GitHub tidak mengenali token ini (401). Mungkin tidak tersalin lengkap, sudah kedaluwarsa, atau sudah diganti.')}
+  catch{return pesan('Token belum bisa diperiksa. Sambungkan internet lalu coba lagi.')}
+  localStorage.ghToken=t;terbitkan()});
  if(localStorage.ghToken){
   btn('Kirim data sekarang',terbitkan);
   btn('Hapus token dari HP ini',()=>{delete localStorage.ghToken;dlg.close();sukses('Token dihapus.')});
