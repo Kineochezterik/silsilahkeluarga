@@ -1,3 +1,14 @@
+// tombol mata untuk menampilkan atau menyembunyikan kata sandi
+function mata(input){
+ const garis='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+ const w=document.createElement('div'),b=document.createElement('button');
+ w.className='sandi';b.type='button';b.className='mata';
+ const gambarMata=()=>{const lihat=input.type==='text';
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${garis}${lihat?'<path d="M4 4l16 16"/>':''}</svg>`;
+  b.setAttribute('aria-label',lihat?'Sembunyikan kata sandi':'Tampilkan kata sandi')};
+ b.onclick=()=>{input.type=input.type==='password'?'text':'password';gambarMata();input.focus()};
+ input.before(w);w.append(input,b);gambarMata();
+}
 function pesan(teks,{judul='Perhatian',ikon='⚠️',ok='Oke',batal,isian}={}){
  return new Promise(selesai=>{
   const d=document.createElement('dialog');d.className='pop';
@@ -7,6 +18,7 @@ function pesan(teks,{judul='Perhatian',ikon='⚠️',ok='Oke',batal,isian}={}){
   d.querySelector('form').onsubmit=e=>{e.preventDefault();tutup(isian?d.querySelector('input').value:true)};
   if(batal)d.querySelector('[type=button]').onclick=()=>tutup(false);
   d.oncancel=e=>{e.preventDefault();tutup(false)};
+  if(isian)mata(d.querySelector('input'));
   document.body.append(d);d.showModal();
  });
 }
@@ -163,6 +175,7 @@ async function fileIkon(){
 function mode(a){admin=a;D=(a?lokal||terbit:terbit||lokal)||contoh();if(a)lokal=D;$('#add').hidden=!a;$('#menu').textContent=a?'Menu admin':'Login admin';dlg.close();merek();render();fit()}
 function login(){
  show(`<form><h3>Login admin</h3><label>Kata sandi<input type="password" id="pw" required></label><p class="row"><button class="pri">Masuk</button><button type="button" id="batal">Batal</button></p></form>`);
+ mata($('#pw'));
  $('#batal').onclick=()=>dlg.close();
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
   const sandi=lokal?.sandi||terbit?.sandi||await hash('rahun123');
