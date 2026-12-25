@@ -146,7 +146,8 @@ let admin=false,lokal=null,terbit=null;
 const unduh=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='data.json';a.click()};
 // ikon tab mengikuti logo dari admin; tanpa logo kembali ke favicon bawaan
 const ikonAsal=[...document.querySelectorAll('link[rel=icon]')],sentuhAsal=$('link[rel=apple-touch-icon]').getAttribute('href');
-function pasangIkon(logo){
+async function pasangIkon(logo){
+ if(/^data:image\//.test(logo||''))try{logo=await gambar(logo,192)}catch{}
  const ada=/^data:image\//.test(logo||'');
  document.querySelectorAll('link[rel=icon]').forEach(l=>l.remove());
  if(ada){const l=document.createElement('link');l.rel='icon';l.type='image/png';l.href=logo;document.head.append(l)}
