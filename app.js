@@ -91,10 +91,24 @@ const dlg=$('#dlg');
 const show=h=>{dlg.innerHTML=h;dlg.open||dlg.showModal()};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;(dlg.querySelector('.act')||dlg).append(b)};
 const nomorWa=h=>{const n=h.replace(/\D/g,'');return h.trim().startsWith('+')?n:n.startsWith('0')?'62'+n.slice(1):n.startsWith('8')?'62'+n:n};
+// tautan Facebook/Instagram: menerima username, @username, atau link profil
+function akun(jenis,isi){
+ const t=String(isi||'').trim();if(!t)return '-';
+ const host=jenis==='fb'?'facebook.com':'instagram.com';
+ let url='';
+ if(t.toLowerCase().includes(host)){
+  try{const u=new URL(/^https?:/i.test(t)?t:'https://'+t);if(u.hostname===host||u.hostname.endsWith('.'+host))url='https://'+u.host+u.pathname+u.search}catch{}
+ }else{
+  const n=t.replace(/^@/,'');
+  if(jenis==='fb')url=/^[A-Za-z0-9.]+$/.test(n)?'https://www.facebook.com/'+n:'https://www.facebook.com/search/people/?q='+encodeURIComponent(n);
+  else if(/^[A-Za-z0-9._]+$/.test(n))url='https://www.instagram.com/'+n+'/';
+ }
+ return url?`<a class="akun" href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+}
 const mati=o=>o.status==='Meninggal'||o.status==='Almarhum';
 function detail(id){
  const o=by(id),names=a=>a.map(x=>esc(x.nama)).join(', ')||'-';
- show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
+ show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';save();render();detail(id)},'pri');
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
@@ -120,7 +134,7 @@ function form(o,awal={},nikahDengan,induk){
  const inp=(k,t)=>`<label>${t}<input name="${k}" value="${esc(d[k])}"${k==='nama'?' required':''}></label>`;
  const sel=(k,t,list)=>`<label>${t}<select name="${k}">${opt(list,d[k])}</select></label>`;
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
- <label>No. telepon (opsional)<input name="hp" type="tel" value="${esc(d.hp)}"></label><label>Foto profil (opsional)<input name="file" type="file" accept="image/*"></label>${d.foto?'<label><input name="buang" type="checkbox" style="width:auto"> Hapus foto</label>':''}
+ <label>No. telepon (opsional)<input name="hp" type="tel" value="${esc(d.hp)}"></label>${inp('fb','Nama pengguna atau link Facebook (opsional)')}${inp('ig','Nama pengguna atau link Instagram (opsional)')}<label>Foto profil (opsional)<input name="file" type="file" accept="image/*"></label>${d.foto?'<label><input name="buang" type="checkbox" style="width:auto"> Hapus foto</label>':''}
  ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?(pas(induk).length>1?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt(pas(induk).map(x=>[x.id,x.nama]),pas(induk)[0].id)}</select></label>`:`<p>Orang tua: <b>${[by(induk),...pas(induk)].map(x=>esc(x.nama)).join(' dan ')}</b></p><input type="hidden" name="lain" value="${pas(induk)[0]?.id||''}">`):''}
  ${nikahDengan||induk||(o&&!o.ayah&&!o.ibu&&pas(o.id).length)?'':sel('ayah','Ayah',ortu('L'))+sel('ibu','Ibu',ortu('P'))}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
