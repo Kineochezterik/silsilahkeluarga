@@ -152,7 +152,7 @@ function pasangIkon(logo){
 function merek(){
  const m=D.app||{},nama=m.nama||'Rahun Family';document.title=nama;pasangIkon(m.logo);
  const h=$('h1');h.textContent=nama;
- const i=new Image();i.src=m.logo||'icon-192.png';i.alt='';i.style.cssText='width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px';h.prepend(i);
+ const i=new Image();i.src=m.logo||'icon-192.png';i.alt='';i.style.cssText='width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px';i.onclick=()=>$('#menu').click();h.prepend(i);
 }
 const gambar=(src,n)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=n;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,n,n);ok(c.toDataURL('image/png'))};i.onerror=no;i.src=src});
 const foto=o=>o.foto&&/^data:image\//.test(o.foto)?`<img class="foto" src="${esc(o.foto)}" alt="Foto ${esc(o.nama)}">`:`<div class="foto">${o.jk==='P'?'👩':'👨'}</div>`;
