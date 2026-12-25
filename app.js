@@ -128,10 +128,19 @@ $('#q').onchange=e=>{const o=D.orang.find(x=>x.nama.toLowerCase().includes(e.tar
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let admin=false,lokal=null,terbit=null;
 const unduh=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='data.json';a.click()};
+// ikon tab mengikuti logo dari admin; tanpa logo kembali ke favicon bawaan
+const ikonAsal=[...document.querySelectorAll('link[rel=icon]')],sentuhAsal=$('link[rel=apple-touch-icon]').getAttribute('href');
+function pasangIkon(logo){
+ const ada=/^data:image\//.test(logo||'');
+ document.querySelectorAll('link[rel=icon]').forEach(l=>l.remove());
+ if(ada){const l=document.createElement('link');l.rel='icon';l.type='image/png';l.href=logo;document.head.append(l)}
+ else document.head.append(...ikonAsal);
+ $('link[rel=apple-touch-icon]').href=ada?logo:sentuhAsal;
+}
 function merek(){
- const m=D.app||{},nama=m.nama||'Rahun Family';document.title=nama;
- const h=$('h1');h.textContent=(m.logo?'':'🌳 ')+nama;
- if(m.logo){const i=new Image();i.src=m.logo;i.style.cssText='width:28px;height:28px;border-radius:6px;vertical-align:middle;margin-right:8px';h.prepend(i)}
+ const m=D.app||{},nama=m.nama||'Rahun Family';document.title=nama;pasangIkon(m.logo);
+ const h=$('h1');h.textContent=nama;
+ const i=new Image();i.src=m.logo||'icon-192.png';i.alt='';i.style.cssText='width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px';h.prepend(i);
 }
 const gambar=(src,n)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=n;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,n,n);ok(c.toDataURL('image/png'))};i.onerror=no;i.src=src});
 const foto=o=>o.foto&&/^data:image\//.test(o.foto)?`<img class="foto" src="${esc(o.foto)}" alt="Foto ${esc(o.nama)}">`:`<div class="foto">${o.jk==='P'?'👩':'👨'}</div>`;

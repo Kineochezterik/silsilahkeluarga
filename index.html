@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5a2e14">
-<title>Rahun Family</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Rahun Family</title><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#e8dfc8;--card:#f3ecd9;--ink:#3d2b1f;--mut:#7a5c3f;--line:#a88c62;--acc:#8b4513}
 .dark{--bg:#241a10;--card:#33261a;--ink:#f0deb8;--mut:#c8a46e;--line:#6d4e30;--acc:#d4894a}
@@ -39,6 +39,36 @@ dialog input,dialog select{width:100%;background:var(--bg)}
 <style>.foto{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 6px;background:var(--bg);font-size:32px;line-height:60px;text-align:center}.foto.besar{width:130px;height:130px;font-size:70px;line-height:130px}</style>
 <style>#tree>ul.top::before,#tree>ul.top>li::before,#tree>ul.top>li::after{content:none!important;display:none!important}</style>
 <style>.wa{display:inline-flex;align-items:center;gap:8px;margin:2px 0;padding:6px 14px;border-radius:999px;background:#1f7a4d;color:#fff;text-decoration:none;font-weight:700}.wa svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}</style>
+<style id="glass">
+/* tampilan glassmorphism soft UI; hapus blok ini untuk kembali ke tampilan lama */
+:root{--bg:#efe6da;--card:#fffaf2;--ink:#3d2b1f;--mut:#705238;--line:#b59a78;--acc:#8b4513;
+ --kaca:rgba(255,255,255,.5);--tepi:rgba(255,255,255,.8);--bayang:0 8px 24px rgba(90,46,20,.14);--timbul:0 3px 10px rgba(90,46,20,.14),inset 0 1px 0 rgba(255,255,255,.7);--b1:#f6c99f;--b2:#b9d3c8;--b3:#e9b7bd}
+.dark{--bg:#1b140e;--card:#33261a;--ink:#f3e4c4;--mut:#d0ae7a;--line:#7d603f;--acc:#d4894a;
+ --kaca:rgba(70,52,36,.45);--tepi:rgba(255,235,205,.16);--bayang:0 8px 24px rgba(0,0,0,.4);--timbul:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,235,205,.12);--b1:#6b3c1d;--b2:#1f4a42;--b3:#5a2b3a}
+body{background:radial-gradient(circle at 10% 15%,var(--b1),transparent 45%),radial-gradient(circle at 90% 30%,var(--b2),transparent 45%),radial-gradient(circle at 45% 95%,var(--b3),transparent 50%),var(--bg);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+header,dialog,.p,.u{background:var(--kaca);border:1px solid var(--tepi);box-shadow:var(--bayang)}
+header,dialog{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+header{margin:calc(8px + env(safe-area-inset-top)) 8px 0;padding:12px;border-radius:22px}
+h1{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+button,input,select{background:var(--kaca);border:1px solid var(--tepi);border-radius:14px;box-shadow:var(--timbul)}
+button{cursor:pointer;transition:transform .12s,box-shadow .12s}
+button:active{transform:scale(.97);box-shadow:inset 0 2px 6px rgba(0,0,0,.18)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:linear-gradient(135deg,#a9632c,#7a3b12);border-color:rgba(255,255,255,.35);color:#fff}
+select option{background:var(--card);color:var(--ink)}
+dialog{border-radius:24px;background:color-mix(in srgb,var(--card) 78%,transparent)}
+dialog input,dialog select{background:var(--kaca);border-color:color-mix(in srgb,var(--line) 45%,transparent)}
+dialog::backdrop{background:rgba(30,18,8,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.p{border-top:5px solid #6f93b8;border-radius:18px}.p.P{border-top-color:#c4738f}.p.x{border-style:dashed;border-color:var(--line)}
+.u{border-color:var(--tepi)}
+.p img,.ava,.foto{box-shadow:var(--timbul);background:var(--kaca)}
+/* mode terang berlatar putih polos */
+html:not(.dark) body{background:#fff}
+html:not(.dark) :is(header,.p,.u,button,input,select){border-color:rgba(90,46,20,.14)}
+html:not(.dark) .p{border-top-color:#6f93b8}html:not(.dark) .p.P{border-top-color:#c4738f}
+html:not(.dark) .p.x{border-color:var(--line)}
+html:not(.dark) .pri{border-color:#7a3b12}
+</style>
 </head><body>
 <header><h1>🌳 Rahun Family</h1>
 <div class="row"><input id="q" list="names" placeholder="Cari nama" style="flex:1;min-width:120px"><datalist id="names"></datalist>
@@ -46,4 +76,4 @@ dialog input,dialog select{width:100%;background:var(--bg)}
 <div class="row" style="margin-top:6px"><button id="zi" aria-label="Perbesar">＋</button><button id="zo" aria-label="Perkecil">－</button><button id="fit">Pas layar</button><button id="menu">Login admin</button><span id="stat" style="font-size:12px"></span></div></header>
 <div id="view"><div id="tree"></div></div>
 <dialog id="dlg"></dialog>
-<script src="app.js?v=10"></script></body></html>
+<script src="app.js?v=12"></script></body></html>
