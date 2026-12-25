@@ -36,7 +36,8 @@ function render(){
  const G=generasi(),seen=new Set();
  const card=(o,ref)=>`<div class="p ${o.jk}${ref?' x':''}" data-id="${o.id}">${foto(o)}<b>${esc(o.nama)}</b><small>Generasi ${G[o.id]}</small><small>${mati(o)?'✝ Meninggal':o.status?'● Hidup':''}</small>${o.asal?`<small>Asal: ${esc(o.asal)}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}</div>`;
  // satu kelompok = seseorang beserta semua pasangan yang saling terhubung
- const cluster=o=>{const c=[o];for(let i=0;i<c.length;i++)pas(c[i].id).forEach(p=>c.includes(p)||c.push(p));return c};
+ const mitra=id=>[...pas(id),...D.orang.filter(k=>k.ayah===id||k.ibu===id).map(k=>by(k.ayah===id?k.ibu:k.ayah)).filter(Boolean)];
+ const cluster=o=>{const c=[o];for(let i=0;i<c.length;i++)mitra(c[i].id).forEach(p=>c.includes(p)||c.push(p));return c};
  const node=o=>{
   if(seen.has(o.id))return `<li>${card(o,1)}</li>`;
   const c=cluster(o);c.forEach(m=>seen.add(m.id));

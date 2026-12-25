@@ -37,6 +37,7 @@ dialog input,dialog select{width:100%;background:var(--bg)}
 <style>#tree .top::before,#tree li.root::before,#tree li.root::after{display:none}</style>
 </style><style>.pop{width:min(88vw,340px);text-align:center;border-radius:20px;padding:22px;box-shadow:0 18px 50px #0008}.pop .ikon{font-size:44px}.pop h3{margin:6px 0;font:700 20px Georgia,serif}.pop p{margin:0 0 14px;color:var(--mut)}.pop input{margin-bottom:14px}.pop .aksi{display:flex;gap:10px}.pop button{flex:1;padding:11px;border-radius:12px}</style>
 <style>.foto{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 6px;background:var(--bg);font-size:32px;line-height:60px;text-align:center}.foto.besar{width:130px;height:130px;font-size:70px;line-height:130px}</style>
+<style>#tree>ul.top::before,#tree>ul.top>li::before,#tree>ul.top>li::after{content:none!important;display:none!important}</style>
 </head><body>
 <header><h1>🌳 Rahun Family</h1>
 <div class="row"><input id="q" list="names" placeholder="Cari nama" style="flex:1;min-width:120px"><datalist id="names"></datalist>
@@ -44,4 +45,4 @@ dialog input,dialog select{width:100%;background:var(--bg)}
 <div class="row" style="margin-top:6px"><button id="zi" aria-label="Perbesar">＋</button><button id="zo" aria-label="Perkecil">－</button><button id="fit">Pas layar</button><button id="menu">Login admin</button><span id="stat" style="font-size:12px"></span></div></header>
 <div id="view"><div id="tree"></div></div>
 <dialog id="dlg"></dialog>
-<script src="app.js"></script></body></html>
+<script src="app.js?v=7"></script></body></html>
