@@ -9,10 +9,12 @@ function mata(input){
  b.onclick=()=>{input.type=input.type==='password'?'text':'password';gambarMata();input.focus()};
  input.before(w);w.append(input,b);gambarMata();
 }
+// ikon berhasil: gelembung kaca dengan tanda centang (gaya ada di index.html)
+const CENTANG='<span class="centang" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6 12.500l4 4 8-9"/></svg></span>';
 function pesan(teks,{judul='Perhatian',ikon='⚠️',ok='Oke',batal,isian,otomatis}={}){
  return new Promise(selesai=>{
   const d=document.createElement('dialog');d.className='pop';
-  d.innerHTML=`<form method="dialog"><div class="ikon">${ikon}</div><h3></h3><p></p>${isian?'<input type="password" aria-label="Kata sandi baru" autocomplete="new-password">':''}<div class="aksi">${batal?'<button type="button">Batal</button>':''}<button class="pri">${ok}</button></div></form>`;
+  d.innerHTML=`<form method="dialog"><div class="ikon">${ikon}</div><h3></h3><p></p>${isian?'<input type="password" aria-label="Kata sandi baru" autocomplete="new-password">':''}<div class="aksi">${batal?`<button type="button">${typeof batal==='string'?batal:'Batal'}</button>`:''}<button class="pri">${ok}</button></div></form>`;
   d.querySelector('h3').textContent=judul;d.querySelector('p').textContent=teks;
   const tutup=hasil=>{d.close();d.remove();selesai(hasil)};
   d.querySelector('form').onsubmit=e=>{e.preventDefault();tutup(isian?d.querySelector('input').value:true)};
@@ -30,9 +32,11 @@ const by=id=>D.orang.find(o=>o.id===id);
 const pas=id=>D.nikah.filter(n=>n.a===id||n.b===id).map(n=>by(n.a===id?n.b:n.a)).filter(Boolean);
 let save=()=>new Promise(ok=>{const gagal=()=>{pesan('Gagal menyimpan');ok(false)};
  try{const t=db.transaction('k','readwrite');t.objectStore('k').put(D,'data');t.oncomplete=()=>ok(true);t.onabort=gagal}catch{gagal()}});
-const sukses=(teks,judul='Berhasil')=>pesan(teks,{judul,ikon:'✅',otomatis:2500});
+const sukses=(teks,judul='Berhasil')=>pesan(teks,{judul,ikon:CENTANG,otomatis:2500});
 // simpan dulu; popup berhasil hanya muncul bila benar-benar tersimpan
-const beres=async(teks,judul='Data tersimpan')=>{if(await save())sukses(teks,judul)};
+const beres=async(teks,judul='Data tersimpan')=>{if(!await save())return;
+ if(repoGH()&&!localStorage.ghToken)return pesan(teks+' Baru tersimpan di HP ini. Aktifkan kirim otomatis di Menu admin agar terlihat di HP lain.',{judul:'Belum terkirim'});
+ sukses(teks,judul)};
 
 function contoh(){
  const O=(id,nama,jk,ayah,ibu,status='Hidup')=>({id,nama,jk,ayah,ibu,status});
@@ -211,8 +215,13 @@ function login(){
  mata($('#pw'));
  $('#batal').onclick=()=>dlg.close();
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
-  const sandi=lokal?.sandi||terbit?.sandi||await hash('rahun123');
-  if(await hash($('#pw').value)===sandi){mode(true);sukses('Anda masuk sebagai admin.','Login berhasil')}else pesan('Kata sandi salah')};
+  const isian=$('#pw').value,tombol=dlg.querySelector('.pri');tombol.disabled=true;tombol.textContent='Memeriksa data…';
+  const server=await ambil();if(server)terbit=server;
+  // kata sandi ikut data server, kecuali HP ini punya perubahan yang belum terkirim
+  const sumber=await belumTerkirim(server)?lokal:terbit;
+  const sandi=sumber?.sandi||lokal?.sandi||await hash('rahun123');
+  if(await hash(isian)!==sandi){tombol.disabled=false;tombol.textContent='Masuk';return pesan('Kata sandi salah')}
+  await samakan(server);mode(true);sukses('Anda masuk sebagai admin.','Login berhasil')};
 }
 $('#menu').onclick=()=>{
  if(!admin)return login();
@@ -221,7 +230,7 @@ $('#menu').onclick=()=>{
  btn('Pulihkan dari file',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const x=JSON.parse(await i.files[0].text());if(!Array.isArray(x.orang)||!Array.isArray(x.nikah)||x.orang.some(o=>!/^[\w-]+$/.test(o.id)||!['L','P'].includes(o.jk)))throw 0;if(await pesan('Semua data diganti dengan isi file ini.',{judul:'Pulihkan data?',ikon:'📂',ok:'Ganti',batal:1})){D=lokal=x;merek();render();fit();dlg.close();beres('Data berhasil dipulihkan dari file.','Berhasil dipulihkan')}}catch{pesan('File tidak valid')}};i.click()});
  btn('Ubah nama dan logo',formMerek);
  btn('Simpan file nama dan ikon',fileIkon);
- btn('Ganti kata sandi',async()=>{const p=await pesan('Minimal 6 karakter.',{judul:'Kata sandi baru',ikon:'🔑',ok:'Simpan',batal:1,isian:1});if(p===false)return;if(p.length<6)return pesan('Terlalu pendek');D.sandi=await hash(p);if(await save())pesan('Kata sandi diganti. Simpan data untuk pengguna, lalu unggah agar berlaku di HP lain.',{judul:'Berhasil',ikon:'✅'})});
+ btn('Ganti kata sandi',async()=>{const p=await pesan('Minimal 6 karakter.',{judul:'Kata sandi baru',ikon:'🔑',ok:'Simpan',batal:1,isian:1});if(p===false)return;if(p.length<6)return pesan('Terlalu pendek');D.sandi=await hash(p);if(await save())pesan('Kata sandi diganti. Simpan data untuk pengguna, lalu unggah agar berlaku di HP lain.',{judul:'Berhasil',ikon:CENTANG})});
  btn('Keluar',()=>{mode(false);sukses('Anda sudah keluar dari admin.')});
  btn('Tutup',()=>dlg.close());
 };
@@ -250,20 +259,64 @@ const repoGH=()=>{if(!location.hostname.endsWith('.github.io'))return null;
  const pemilik=location.hostname.split('.')[0],bagian=location.pathname.split('/').slice(1,-1);
  return {api:`https://api.github.com/repos/${pemilik}/${bagian[0]||location.hostname}/contents/${[...bagian.slice(1),'data.json'].join('/')}`}};
 const base64=t=>{let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+// ===== Sinkronisasi antar perangkat =====
+// localStorage.dasar = sidik data server yang menjadi asal salinan di HP ini
+const salin=x=>JSON.parse(JSON.stringify(x));
+const sidik=x=>hash(JSON.stringify(x));
+const kepalaGH=(token,jenis='object')=>({Authorization:'Bearer '+token,Accept:`application/vnd.github.${jenis}+json`});
+// baca data.json langsung dari GitHub (selalu terbaru, tanpa menunggu GitHub Pages)
+async function bacaGH(r,token){
+ const h=await fetch(r.api,{headers:kepalaGH(token),cache:'no-store'});
+ if(h.status===404)return {};
+ if(!h.ok)throw h.status;
+ const j=await h.json();let teks;
+ if(j.content)teks=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+ else{const m=await fetch(r.api,{headers:kepalaGH(token,'raw'),cache:'no-store'});if(!m.ok)throw m.status;teks=await m.text()} // file di atas 1 MB
+ let data=null;try{data=JSON.parse(teks)}catch{}
+ return {sha:j.sha,data};
+}
+async function ambil(){
+ const r=repoGH(),token=localStorage.ghToken;
+ if(r&&token)try{const x=await bacaGH(r,token);if(x.data?.orang)return x.data}catch{}
+ try{const h=await fetch('data.json',{cache:'no-store'});if(h.ok){const d=await h.json();if(d.orang)return d}}catch{}
+ return null;
+}
+async function belumTerkirim(server){
+ const dasar=localStorage.dasar;
+ return !!(lokal&&server&&dasar&&await sidik(server)===dasar&&await sidik(lokal)!==dasar);
+}
+const simpanSalinan=data=>new Promise(ok=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(data,'data');t.oncomplete=()=>ok(true);t.onabort=()=>ok(false)});
+async function pakaiServer(server){
+ lokal=salin(server);
+ if(await simpanSalinan(lokal)){localStorage.dasar=await sidik(server);delete localStorage.belumKirim}
+}
+// tentukan data mana yang dipakai admin saat login
+async function samakan(server){
+ if(!server)return pesan('Data server tidak bisa diambil. Yang tampil adalah salinan di HP ini dan mungkin belum terbaru.');
+ if(!lokal)return pakaiServer(server);
+ const s=await sidik(server),l=await sidik(lokal),dasar=localStorage.dasar;
+ if(l===s||l===dasar)return pakaiServer(server); // HP ini tidak punya perubahan sendiri
+ if(s===dasar)return; // hanya HP ini yang berubah: pertahankan
+ if(await pesan('Data di HP ini berbeda dengan data server. Pilih data yang dipakai. Jika memakai data server, perubahan yang hanya ada di HP ini hilang.',{judul:'Data berbeda',ok:'Data server',batal:'Data HP ini'}))await pakaiServer(server);
+}
+
 let antre=Promise.resolve();
 function terbitkan(){
  localStorage.belumKirim='1';
+ const isi=salin(D); // dibekukan sekarang, supaya logout tidak mengubah yang dikirim
  return antre=antre.then(async()=>{
   const r=repoGH(),token=localStorage.ghToken;if(!r||!token)return;
-  const kepala={Authorization:'Bearer '+token,Accept:'application/vnd.github.object+json'};
   try{
-   const lama=await fetch(r.api,{headers:kepala,cache:'no-store'});
-   if(!lama.ok&&lama.status!==404)throw lama.status;
-   const sha=lama.ok?(await lama.json()).sha:undefined;
-   const h=await fetch(r.api,{method:'PUT',headers:kepala,body:JSON.stringify({message:'Perbarui data keluarga',content:base64(JSON.stringify(D)),sha})});
+   const lama=await bacaGH(r,token);
+   if(lama.data){
+    const s=await sidik(lama.data);
+    if(s!==localStorage.dasar&&s!==await sidik(isi)&&!await pesan('Data server sudah diubah dari HP lain. Jika ditimpa, perubahan dari HP itu hilang.',{judul:'Data server lebih baru',ok:'Timpa',batal:'Jangan kirim'}))return;
+   }
+   const h=await fetch(r.api,{method:'PUT',headers:kepalaGH(token),body:JSON.stringify({message:'Perbarui data keluarga',content:base64(JSON.stringify(isi)),sha:lama.sha})});
    if(!h.ok)throw h.status;
-   delete localStorage.belumKirim;
-   sukses('Data terkirim. HP lain akan menerimanya dalam beberapa menit.','Terkirim');
+   localStorage.dasar=await sidik(isi);terbit=isi;delete localStorage.belumKirim;
+   if(!admin){D=salin(isi);merek();render()}
+   sukses('Data terkirim ke server.','Terkirim');
   }catch(e){pesan(typeof e==='number'?`GitHub menolak (kode ${e}). Periksa token dan izinnya.`:'Data tersimpan di HP ini, tetapi belum terkirim. Akan dicoba lagi saat online.')}
  });
 }
