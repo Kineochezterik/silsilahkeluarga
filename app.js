@@ -73,7 +73,11 @@ function render(){
 const move=()=>$('#tree').style.transform=`translate(${v.x}px,${v.y}px) scale(${v.s})`;
 function zoom(f,cx=$('#view').clientWidth/2,cy=$('#view').clientHeight/2){
  const s=Math.min(3,Math.max(.05,v.s*f)),r=s/v.s;v={s,x:cx-(cx-v.x)*r,y:cy-(cy-v.y)*r};move()}
-function fit(){const w=$('#view').clientWidth,t=$('#tree');v.s=Math.min(1,w/t.offsetWidth);v.x=(w-t.offsetWidth*v.s)/2;v.y=0;move()}
+function fit(min=0){const w=$('#view').clientWidth,t=$('#tree');v.s=Math.min(1,Math.max(min,w/t.offsetWidth));v.x=(w-t.offsetWidth*v.s)/2;v.y=0;move()}
+// tampilan awal: jangan lebih kecil dari 70% dan pusatkan leluhur pertama; "Pas layar" tetap menampilkan semua
+function awal(){fit(.7);const a=$('#tree .cl'),w=$('#view').clientWidth;
+ if(a&&$('#tree').offsetWidth*v.s>w){const r=a.getBoundingClientRect(),k=$('#view').getBoundingClientRect();v.x+=k.left+w/2-r.left-r.width/2;move()}}
+let lebar=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lebar){lebar=innerWidth;awal()}});
 const P=new Map();let jarak=0,geser=0;
 const view=$('#view'),pos=e=>{const r=view.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 view.onpointerdown=e=>{if(!P.size)geser=0;P.set(e.pointerId,pos(e));jarak=0};
@@ -133,7 +137,7 @@ function form(o,awal={},nikahDengan,induk){
   const p=nikahDengan;if(p&&!pas(t.id).some(x=>x.id===p))D.nikah.push({a:p,b:t.id});
   save();render();dlg.close()};
 }
-$('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=fit;
+$('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=()=>fit();
 $('#q').onchange=e=>{const o=D.orang.find(x=>x.nama.toLowerCase().includes(e.target.value.toLowerCase()));if(!o||!e.target.value)return;
  const el=$(`.p[data-id="${o.id}"]`),r=el.getBoundingClientRect(),w=view.getBoundingClientRect();
  v.x+=w.left+w.width/2-r.left-r.width/2;v.y+=w.top+w.height/3-r.top;move();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500);e.target.blur()};
@@ -172,7 +176,7 @@ async function fileIkon(){
  kirim(URL.createObjectURL(new Blob([JSON.stringify({name:nama,short_name:nama.slice(0,12),start_url:'./index.html',scope:'./',display:'standalone',background_color:'#e8dfc8',theme_color:'#5a2e14',icons:[192,512].map(n=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png'}))})],{type:'application/json'})),'manifest.json');
  if(D.app?.logo)for(const n of[192,512])kirim(await gambar(D.app.logo,n),`icon-${n}.png`);
 }
-function mode(a){admin=a;D=(a?lokal||terbit:terbit||lokal)||contoh();if(a)lokal=D;$('#add').hidden=!a;$('#menu').textContent=a?'Menu admin':'Login admin';dlg.close();merek();render();fit()}
+function mode(a){admin=a;D=(a?lokal||terbit:terbit||lokal)||contoh();if(a)lokal=D;$('#add').hidden=!a;$('#menu').textContent=a?'Menu admin':'Login admin';dlg.close();merek();render();awal()}
 function login(){
  show(`<form><h3>Login admin</h3><label>Kata sandi<input type="password" id="pw" required></label><p class="row"><button class="pri">Masuk</button><button type="button" id="batal">Batal</button></p></form>`);
  mata($('#pw'));
