@@ -68,14 +68,14 @@ function detail(id){
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';save();render();detail(id)},'pri');
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
-  btn('Tambah anak',()=>form(null,o.jk==='P'?{ibu:id}:{ayah:id}));
+  btn('Tambah anak',()=>form(null,{},null,id));
   btn('Ubah data',()=>form(o));
   pas(id).forEach(p=>btn('Lepas pasangan: '+p.nama,()=>{if(confirm('Hapus hubungan pernikahan ini?')){D.nikah=D.nikah.filter(n=>!((n.a===id&&n.b===p.id)||(n.b===id&&n.a===p.id)));save();render();detail(id)}}));
   btn('Hapus orang',()=>{if(!confirm('Hapus '+o.nama+'?'))return;D.orang=D.orang.filter(x=>x!==o);D.orang.forEach(k=>{if(k.ayah===id)k.ayah='';if(k.ibu===id)k.ibu=''});D.nikah=D.nikah.filter(n=>n.a!==id&&n.b!==id);save();render();dlg.close()});
  }
  btn('Tutup',()=>dlg.close());
 }
-function form(o,awal={},nikahDengan){
+function form(o,awal={},nikahDengan,induk){
  const d={jk:'L',status:'Hidup',...awal,...o};if(d.status==='Almarhum')d.status='Meninggal';
  const opt=(list,val)=>list.map(([k,t])=>`<option value="${esc(k)}"${k===(val||'')?' selected':''}>${esc(t)}</option>`).join('');
  const turun=new Set(o?[o.id]:[]);let n;do{n=turun.size;D.orang.forEach(k=>(turun.has(k.ayah)||turun.has(k.ibu))&&turun.add(k.id))}while(turun.size>n);
@@ -83,14 +83,17 @@ function form(o,awal={},nikahDengan){
  const inp=(k,t)=>`<label>${t}<input name="${k}" value="${esc(d[k])}"${k==='nama'?' required':''}></label>`;
  const sel=(k,t,list)=>`<label>${t}<select name="${k}">${opt(list,d[k])}</select></label>`;
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
- ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${nikahDengan?'':`<details${d.ayah||d.ibu?' open':''}><summary style="margin-top:10px">Orang tua (isi hanya untuk anggota keturunan)</summary>${sel('ayah','Ayah',ortu('L'))}${sel('ibu','Ibu',ortu('P'))}</details>`}
- ${nikahDengan?'':sel('tambah','Tambahkan pasangan yang sudah terdaftar',[['','Tidak ada'],...D.orang.filter(x=>x!==o).map(x=>[x.id,x.nama])])}
+ ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt([...pas(induk).map(x=>[x.id,x.nama]),['','Tidak diketahui']],pas(induk)[0]?.id)}</select></label>`:''}
+ ${nikahDengan||induk?'':`<details${d.ayah||d.ibu?' open':''}><summary style="margin-top:10px">Orang tua (isi hanya untuk anggota keturunan)</summary>${sel('ayah','Ayah',ortu('L'))}${sel('ibu','Ibu',ortu('P'))}</details>`}
+ ${nikahDengan||induk?'':sel('tambah','Tambahkan pasangan yang sudah terdaftar',[['','Tidak ada'],...D.orang.filter(x=>x!==o).map(x=>[x.id,x.nama])])}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
  $('#batal').onclick=()=>dlg.close();
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();
-  const {tambah,...isi}=Object.fromEntries(new FormData(e.target));
+  const {tambah,lain,...isi}=Object.fromEntries(new FormData(e.target));
+  if(induk)Object.assign(isi,by(induk).jk==='P'?{ibu:induk,ayah:lain}:{ayah:induk,ibu:lain});
   if(!isi.nama.trim())return;
   const t=o||{id:uid()};Object.assign(t,isi);if(!o)D.orang.push(t);
+  D.orang.forEach(k=>{if((t.jk==='P'&&k.ayah===t.id)||(t.jk==='L'&&k.ibu===t.id))[k.ayah,k.ibu]=[k.ibu,k.ayah]});
   const p=nikahDengan||tambah;if(p&&!pas(t.id).some(x=>x.id===p))D.nikah.push({a:p,b:t.id});
   save();render();dlg.close()};
 }
