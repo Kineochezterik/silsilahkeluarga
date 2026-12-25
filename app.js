@@ -205,4 +205,12 @@ req.onsuccess=()=>{db=req.result;const g=db.transaction('k').objectStore('k').ge
  mode(false)}};
 req.onerror=()=>pesan('Penyimpanan tidak bisa dibuka (jangan pakai mode samaran)');
 navigator.storage?.persist?.();
+// saat aplikasi dibuka lagi, muat ulang sendiri bila file di server sudah berubah
+let tanda;
+async function cekBaru(){
+ try{const t=(await Promise.all(['index.html','app.js','data.json'].map(f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.text():'')))).join('\n');
+  if(tanda===undefined)tanda=t;
+  else if(t!==tanda&&!admin&&!dlg.open)location.reload()}catch{}
+}
+if(location.protocol.startsWith('http')){cekBaru();document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekBaru()});addEventListener('pageshow',e=>{if(e.persisted)cekBaru()})}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
