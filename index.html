@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5a2e14">
+<title>Rahun Family</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#e8dfc8;--card:#f3ecd9;--ink:#3d2b1f;--mut:#7a5c3f;--line:#a88c62;--acc:#8b4513}
+.dark{--bg:#241a10;--card:#33261a;--ink:#f0deb8;--mut:#c8a46e;--line:#6d4e30;--acc:#d4894a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 'Courier New',monospace;display:flex;flex-direction:column}
+header{padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:2px solid var(--line);background:var(--card)}
+h1{margin:0 0 6px;font:700 19px Georgia,serif;color:var(--acc)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+#view{flex:1;overflow:hidden;position:relative;touch-action:none}
+#tree{position:absolute;transform-origin:0 0;display:flex;gap:40px;padding:20px;width:max-content}
+#tree ul{display:flex;justify-content:center;list-style:none;margin:0;padding:18px 0 0;position:relative}
+#tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:18px 8px 0}
+#tree ul::before{content:'';position:absolute;top:0;left:50%;height:18px;border-left:2px solid var(--line)}
+#tree li::before,#tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:18px;border-top:2px solid var(--line)}
+#tree li::after{right:auto;left:50%;border-left:2px solid var(--line)}
+#tree li:only-child::before{display:none}#tree li:only-child::after{border-top:0}
+#tree li:first-child::before,#tree li:last-child::after{border-top:0}
+#tree li:last-child::before{border-right:2px solid var(--line)}#tree li:last-child::after{border-left:0}
+#tree li:only-child::before{border:0}#tree li:only-child::after{border-left:2px solid var(--line)}
+.cl{display:flex;gap:10px}
+.p{width:130px;padding:8px;text-align:center;background:var(--card);border:2px solid var(--line);border-top:6px solid #3d5a7a;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.p.P{border-top-color:#9b4d6a}.p.x{opacity:.65;border-style:dashed}.p.hit{outline:4px solid #e8a030}
+.p img,.ava{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px;background:var(--bg);font-size:28px;line-height:52px}
+.p small{display:block;color:var(--mut);font-size:11px}
+.u{border:1.5px dashed var(--line);border-radius:20px;padding:3px 10px;background:var(--bg);font-size:12px;white-space:nowrap}
+dialog{width:min(94vw,440px);max-height:88vh;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px}
+dialog::backdrop{background:#000a}
+label{display:block;margin:8px 0 2px;color:var(--mut);font-size:13px}
+dialog input,dialog select{width:100%;background:var(--bg)}
+<style>#tree .top::before,#tree li.root::before,#tree li.root::after{display:none}</style>
+</style></head><body>
+<header><h1>🌳 Rahun Family</h1>
+<div class="row"><input id="q" list="names" placeholder="Cari nama" style="flex:1;min-width:120px"><datalist id="names"></datalist>
+<button class="pri" id="add" hidden>Tambah anggota</button><button id="theme" aria-label="Mode gelap atau terang">🌓</button></div>
+<div class="row" style="margin-top:6px"><button id="zi" aria-label="Perbesar">＋</button><button id="zo" aria-label="Perkecil">－</button><button id="fit">Pas layar</button><button id="menu">Login admin</button><span id="stat" style="font-size:12px"></span></div></header>
+<div id="view"><div id="tree"></div></div>
+<dialog id="dlg"></dialog>
+<script src="app.js"></script></body></html>
