@@ -100,19 +100,23 @@ const nomorWa=h=>{const n=h.replace(/\D/g,'');return h.trim().startsWith('+')?n:
 function akun(jenis,isi){
  const t=String(isi||'').trim();if(!t)return '-';
  const host=jenis==='fb'?'facebook.com':'instagram.com';
- let url='';
+ let url='',cari=false;
  if(t.toLowerCase().includes(host)){
   try{const u=new URL(/^https?:/i.test(t)?t:'https://'+t);if(u.hostname===host||u.hostname.endsWith('.'+host))url='https://'+u.host+u.pathname+u.search}catch{}
  }else{
   const n=t.replace(/^@/,'');
-  if(jenis==='fb')url=/^[A-Za-z0-9.]+$/.test(n)?'https://www.facebook.com/'+n:'https://www.facebook.com/search/people/?q='+encodeURIComponent(n);
+  if(jenis==='fb'){
+   // nama tampilan tidak unik: langsung ke profil hanya untuk @username atau yang mengandung titik/angka
+   cari=!(/^[A-Za-z0-9.]+$/.test(n)&&(t.startsWith('@')||/[.\d]/.test(n)));
+   url=cari?'https://www.facebook.com/search/people/?q='+encodeURIComponent(n):'https://www.facebook.com/'+n;
+  }
   else if(/^[A-Za-z0-9._]+$/.test(n))url='https://www.instagram.com/'+n+'/';
  }
  if(!url)return esc(t);
- let label=t;
+ let label=cari?'Cari: '+t.replace(/^@/,''):t;
  if(t.toLowerCase().includes(host)){const b=new URL(url).pathname.split('/').filter(Boolean)[0];label=!b||b==='profile.php'||b==='share'?'Buka profil':b}
  const ikon=jenis==='fb'?'<path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7.5c0-.8.4-1.2 1.3-1.2H16V3z"/>':'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>';
- return `<a class="wa ${jenis}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Buka ${jenis==='fb'?'Facebook':'Instagram'} ${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ikon}</svg>${esc(label)}</a>`;
+ return `<a class="wa ${jenis}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${cari?'Cari di':'Buka'} ${jenis==='fb'?'Facebook':'Instagram'} ${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ikon}</svg>${esc(label)}</a>`;
 }
 const mati=o=>o.status==='Meninggal'||o.status==='Almarhum';
 function detail(id){
