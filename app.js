@@ -83,7 +83,7 @@ function form(o,awal={},nikahDengan,induk){
  const inp=(k,t)=>`<label>${t}<input name="${k}" value="${esc(d[k])}"${k==='nama'?' required':''}></label>`;
  const sel=(k,t,list)=>`<label>${t}<select name="${k}">${opt(list,d[k])}</select></label>`;
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
- ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt([...pas(induk).map(x=>[x.id,x.nama]),['','Tidak diketahui']],pas(induk)[0]?.id)}</select></label>`:''}
+ ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?(pas(induk).length>1?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt(pas(induk).map(x=>[x.id,x.nama]),pas(induk)[0].id)}</select></label>`:`<p>Orang tua: <b>${[by(induk),...pas(induk)].map(x=>esc(x.nama)).join(' dan ')}</b></p><input type="hidden" name="lain" value="${pas(induk)[0]?.id||''}">`):''}
  ${nikahDengan||induk?'':`<details${d.ayah||d.ibu?' open':''}><summary style="margin-top:10px">Orang tua (isi hanya untuk anggota keturunan)</summary>${sel('ayah','Ayah',ortu('L'))}${sel('ibu','Ibu',ortu('P'))}</details>`}
  ${nikahDengan||induk?'':sel('tambah','Tambahkan pasangan yang sudah terdaftar',[['','Tidak ada'],...D.orang.filter(x=>x!==o).map(x=>[x.id,x.nama])])}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
