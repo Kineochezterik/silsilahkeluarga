@@ -67,7 +67,7 @@ function detail(id){
  show(`<h3>${esc(o.nama)}</h3><p>Status: ${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}<br>Asal: ${esc(o.asal||'-')}<br>Alamat tempat tinggal: ${esc(o.alamat||'-')}<br>Ayah: ${names([by(o.ayah)].filter(Boolean))}<br>Ibu: ${names([by(o.ibu)].filter(Boolean))}<br>Pasangan: ${names(pas(id))}<br>Anak: ${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</p><div class="row act"></div>`);
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';save();render();detail(id)},'pri');
-  btn('Tambah Suami/Istri',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
+  btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
   btn('Tambah anak',()=>form(null,o.jk==='P'?{ibu:id}:{ayah:id}));
   btn('Ubah data',()=>form(o));
   pas(id).forEach(p=>btn('Lepas pasangan: '+p.nama,()=>{if(confirm('Hapus hubungan pernikahan ini?')){D.nikah=D.nikah.filter(n=>!((n.a===id&&n.b===p.id)||(n.b===id&&n.a===p.id)));save();render();detail(id)}}));
