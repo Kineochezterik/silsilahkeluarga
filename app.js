@@ -74,16 +74,24 @@ view.onclick=e=>{const c=e.target.closest('.p');if(c&&geser<8)detail(c.dataset.i
 const dlg=$('#dlg');
 const show=h=>{dlg.innerHTML=h;dlg.open||dlg.showModal()};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;(dlg.querySelector('.act')||dlg).append(b)};
+const nomorWa=h=>{const n=h.replace(/\D/g,'');return h.trim().startsWith('+')?n:n.startsWith('0')?'62'+n.slice(1):n.startsWith('8')?'62'+n:n};
 const mati=o=>o.status==='Meninggal'||o.status==='Almarhum';
 function detail(id){
  const o=by(id),names=a=>a.map(x=>esc(x.nama)).join(', ')||'-';
- show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><p>Status: ${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}<br>Asal: ${esc(o.asal||'-')}<br>Alamat tempat tinggal: ${esc(o.alamat||'-')}<br>No. telepon: ${o.hp?`<a href="tel:${esc(o.hp.replace(/[^\d+]/g,''))}">${esc(o.hp)}</a>`:'-'}<br>Ayah: ${names([by(o.ayah)].filter(Boolean))}<br>Ibu: ${names([by(o.ibu)].filter(Boolean))}<br>Pasangan: ${names(pas(id))}<br>Anak: ${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</p><div class="row act"></div>`);
+ show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><p>Status: ${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}<br>Asal: ${esc(o.asal||'-')}<br>Alamat tempat tinggal: ${esc(o.alamat||'-')}<br>No. telepon: ${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}<br>Ayah: ${names([by(o.ayah)].filter(Boolean))}<br>Ibu: ${names([by(o.ibu)].filter(Boolean))}<br>Pasangan: ${names(pas(id))}<br>Anak: ${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</p><div class="row act"></div>`);
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';save();render();detail(id)},'pri');
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
   btn('Tambah anak',()=>form(null,{},null,id));
   btn('Ubah data',()=>form(o));
-  pas(id).forEach(p=>btn('Lepas pasangan: '+p.nama,async()=>{if(await pesan('Pasangan ini tidak lagi terhubung. Data orangnya tetap ada.',{judul:'Lepas pasangan?',ikon:'💔',ok:'Lepas',batal:1})){D.nikah=D.nikah.filter(n=>!((n.a===id&&n.b===p.id)||(n.b===id&&n.a===p.id)));save();render();detail(id)}}));
+  pas(id).forEach(p=>btn('Lepas pasangan: '+p.nama,async()=>{
+   // pasangan dari luar keluarga ikut dihapus, anaknya tetap ada
+   const luar=[[p,o],[o,p]].find(([a,b])=>!a.ayah&&!a.ibu&&pas(a.id).length===1&&D.orang.every(k=>(k.ayah!==a.id&&k.ibu!==a.id)||k.ayah===b.id||k.ibu===b.id));
+   const teks=luar?`${luar[0].nama} akan dihapus dari silsilah. Anaknya tetap tercatat pada ${luar[1].nama}.`:'Keduanya anggota keluarga, jadi datanya tetap ada. Hanya hubungan pernikahannya yang dilepas.';
+   if(!await pesan(teks,{judul:'Lepas pasangan?',ikon:'💔',ok:'Lepas',batal:1}))return;
+   D.nikah=D.nikah.filter(n=>!((n.a===id&&n.b===p.id)||(n.b===id&&n.a===p.id)));
+   if(luar){const x=luar[0].id;D.orang=D.orang.filter(k=>k.id!==x);D.orang.forEach(k=>{if(k.ayah===x)k.ayah='';if(k.ibu===x)k.ibu=''})}
+   save();render();detail(luar?luar[1].id:id)}));
   btn('Hapus orang',async()=>{if(!await pesan('Data '+o.nama+' akan dihapus dan tidak bisa dikembalikan.',{judul:'Hapus anggota?',ikon:'🗑️',ok:'Hapus',batal:1}))return;D.orang=D.orang.filter(x=>x!==o);D.orang.forEach(k=>{if(k.ayah===id)k.ayah='';if(k.ibu===id)k.ibu=''});D.nikah=D.nikah.filter(n=>n.a!==id&&n.b!==id);save();render();dlg.close()});
  }
  btn('Tutup',()=>dlg.close());
@@ -98,7 +106,7 @@ function form(o,awal={},nikahDengan,induk){
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
  <label>No. telepon (opsional)<input name="hp" type="tel" value="${esc(d.hp)}"></label><label>Foto profil (opsional)<input name="file" type="file" accept="image/*"></label>${d.foto?'<label><input name="buang" type="checkbox" style="width:auto"> Hapus foto</label>':''}
  ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?(pas(induk).length>1?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt(pas(induk).map(x=>[x.id,x.nama]),pas(induk)[0].id)}</select></label>`:`<p>Orang tua: <b>${[by(induk),...pas(induk)].map(x=>esc(x.nama)).join(' dan ')}</b></p><input type="hidden" name="lain" value="${pas(induk)[0]?.id||''}">`):''}
- ${nikahDengan||induk?'':sel('ayah','Ayah',ortu('L'))+sel('ibu','Ibu',ortu('P'))}
+ ${nikahDengan||induk||(o&&!o.ayah&&!o.ibu&&pas(o.id).length)?'':sel('ayah','Ayah',ortu('L'))+sel('ibu','Ibu',ortu('P'))}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
  $('#batal').onclick=()=>dlg.close();
  [['ayah','ibu'],['ibu','ayah']].forEach(([x,y])=>{const el=dlg.querySelector(`[name=${x}]`),lain=dlg.querySelector(`[name=${y}]`);if(el)el.onchange=()=>{const p=pas(el.value)[0];if(p&&!lain.value&&[...lain.options].some(q=>q.value===p.id))lain.value=p.id}});
