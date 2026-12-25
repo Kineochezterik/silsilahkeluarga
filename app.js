@@ -48,7 +48,8 @@ function contoh(){
 }
 function generasi(){
  const g={};D.orang.forEach(o=>g[o.id]=1);
- for(let i=0;i<30;i++){let ubah=0;const set=(id,n)=>{if(g[id]<n){g[id]=n;ubah=1}};
+ // berhenti bila tidak ada lagi yang berubah; batas jumlah orang hanya jaga-jaga bila datanya berputar
+ for(let i=0;i<=D.orang.length;i++){let ubah=0;const set=(id,n)=>{if(g[id]<n){g[id]=n;ubah=1}};
   D.orang.forEach(o=>[o.ayah,o.ibu].forEach(p=>g[p]&&set(o.id,g[p]+1)));
   D.nikah.forEach(n=>{set(n.a,g[n.b]);set(n.b,g[n.a])});if(!ubah)break}
  return g;
@@ -59,21 +60,28 @@ function render(){
  // satu kelompok = seseorang beserta semua pasangan yang saling terhubung
  const mitra=id=>[...pas(id),...D.orang.filter(k=>k.ayah===id||k.ibu===id).map(k=>by(k.ayah===id?k.ibu:k.ayah)).filter(Boolean)];
  const cluster=o=>{const c=[o];for(let i=0;i<c.length;i++)mitra(c[i].id).forEach(p=>c.includes(p)||c.push(p));return c};
+ // pohon disusun sebagai elemen, bukan satu teks HTML: parser HTML membatasi kedalaman (rusak di atas ±128 generasi)
+ const buat=(tag,isi='')=>{const e=document.createElement(tag);e.innerHTML=isi;return e};
  const node=o=>{
-  if(seen.has(o.id))return `<li>${card(o,1)}</li>`;
+  if(seen.has(o.id))return buat('li',card(o,1));
   const c=cluster(o);c.forEach(m=>seen.add(m.id));
   const ids=c.map(m=>m.id),uni={};
   D.orang.forEach(k=>{if(!ids.includes(k.ayah)&&!ids.includes(k.ibu))return;(uni[(k.ayah||'')+'|'+(k.ibu||'')]??=[]).push(k)});
   D.nikah.forEach(n=>{if(!ids.includes(n.a))return;const [a,b]=by(n.a)?.jk==='P'?[n.b,n.a]:[n.a,n.b];uni[a+'|'+b]??=[]});
-  const sub=Object.entries(uni).map(([key,kids])=>{
+  const li=buat('li',`<div class="cl">${c.map(m=>card(m)).join('')}</div>`),sub=buat('ul');
+  Object.entries(uni).forEach(([key,kids])=>{
    const nm=key.split('|').map(i=>by(i)?.nama).filter(Boolean).map(esc).join(' ♥ ');
-   return `<li><div class="u">${nm}${kids.length?` (${kids.length} anak)`:''}</div>${kids.length?`<ul>${kids.map(node).join('')}</ul>`:''}</li>`}).join('');
-  return `<li><div class="cl">${c.map(m=>card(m)).join('')}</div>${sub?`<ul>${sub}</ul>`:''}</li>`;
+   const pasangan=buat('li',`<div class="u">${nm}${kids.length?` (${kids.length} anak)`:''}</div>`);
+   if(kids.length){const anak=buat('ul');kids.forEach(k=>anak.append(node(k)));pasangan.append(anak)}
+   sub.append(pasangan)});
+  if(sub.children.length)li.append(sub);
+  return li;
  };
  const akar=o=>!by(o.ayah)&&!by(o.ibu);
- let html=D.orang.filter(o=>cluster(o).every(akar)).map(o=>seen.has(o.id)?'':node(o)).join('');
- D.orang.forEach(o=>{if(!seen.has(o.id))html+=node(o)});
- $('#tree').innerHTML=html?html.replace(/^/,'<ul style="padding:0;gap:30px" class="top">')+'</ul>':'<p>Belum ada data.</p>';
+ const atas=buat('ul');atas.className='top';atas.style.cssText='padding:0;gap:30px';
+ D.orang.filter(o=>cluster(o).every(akar)).forEach(o=>{if(!seen.has(o.id))atas.append(node(o))});
+ D.orang.forEach(o=>{if(!seen.has(o.id))atas.append(node(o))});
+ if(atas.children.length)$('#tree').replaceChildren(atas);else $('#tree').innerHTML='<p>Belum ada data.</p>';
  const top=$('#tree .top');if(top)top.querySelectorAll(':scope>li').forEach(li=>li.classList.add('root'));
  $('#names').innerHTML=D.orang.map(o=>`<option value="${esc(o.nama)}">`).join('');
  $('#stat').textContent=`${D.orang.length} orang, ${Math.max(0,...Object.values(G))} generasi`;
