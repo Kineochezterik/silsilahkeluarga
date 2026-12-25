@@ -28,7 +28,7 @@ let D={orang:[],nikah:[]},db,v={x:0,y:0,s:1};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const by=id=>D.orang.find(o=>o.id===id);
 const pas=id=>D.nikah.filter(n=>n.a===id||n.b===id).map(n=>by(n.a===id?n.b:n.a)).filter(Boolean);
-const save=()=>new Promise(ok=>{const gagal=()=>{pesan('Gagal menyimpan');ok(false)};
+let save=()=>new Promise(ok=>{const gagal=()=>{pesan('Gagal menyimpan');ok(false)};
  try{const t=db.transaction('k','readwrite');t.objectStore('k').put(D,'data');t.oncomplete=()=>ok(true);t.onabort=gagal}catch{gagal()}});
 const sukses=(teks,judul='Berhasil')=>pesan(teks,{judul,ikon:'✅',otomatis:2500});
 // simpan dulu; popup berhasil hanya muncul bila benar-benar tersimpan
@@ -231,7 +231,7 @@ const req=indexedDB.open('silsilah',1);
 req.onupgradeneeded=()=>req.result.createObjectStore('k');
 req.onsuccess=()=>{db=req.result;const g=db.transaction('k').objectStore('k').get('data');g.onsuccess=async()=>{lokal=g.result||null;
  try{const r=await fetch('data.json',{cache:'no-store'});if(r.ok)terbit=await r.json()}catch{}
- mode(false)}};
+ if(!window.FIREBASE?.apiKey)mode(false)}};
 req.onerror=()=>pesan('Penyimpanan tidak bisa dibuka (jangan pakai mode samaran)');
 navigator.storage?.persist?.();
 // saat aplikasi dibuka lagi, muat ulang sendiri bila file di server sudah berubah
@@ -241,5 +241,43 @@ async function cekBaru(){
   if(tanda===undefined)tanda=t;
   else if(t!==tanda&&!admin&&!dlg.open)location.reload()}catch{}
 }
-if(location.protocol.startsWith('http')){cekBaru();document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekBaru()});addEventListener('pageshow',e=>{if(e.persisted)cekBaru()})}
+if(location.protocol.startsWith('http')){cekBaru();addEventListener('online',cekBaru);setInterval(()=>{if(!document.hidden)cekBaru()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekBaru()});addEventListener('pageshow',e=>{if(e.persisted)cekBaru()})}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+
+// ===== Publikasi otomatis: kirim data.json ke GitHub setiap kali admin menyimpan =====
+// Token hanya disimpan di HP admin, tidak pernah ditulis ke dalam file aplikasi.
+const repoGH=()=>{if(!location.hostname.endsWith('.github.io'))return null;
+ const pemilik=location.hostname.split('.')[0],bagian=location.pathname.split('/').slice(1,-1);
+ return {api:`https://api.github.com/repos/${pemilik}/${bagian[0]||location.hostname}/contents/${[...bagian.slice(1),'data.json'].join('/')}`}};
+const base64=t=>{let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+let antre=Promise.resolve();
+function terbitkan(){
+ localStorage.belumKirim='1';
+ return antre=antre.then(async()=>{
+  const r=repoGH(),token=localStorage.ghToken;if(!r||!token)return;
+  const kepala={Authorization:'Bearer '+token,Accept:'application/vnd.github.object+json'};
+  try{
+   const lama=await fetch(r.api,{headers:kepala,cache:'no-store'});
+   if(!lama.ok&&lama.status!==404)throw lama.status;
+   const sha=lama.ok?(await lama.json()).sha:undefined;
+   const h=await fetch(r.api,{method:'PUT',headers:kepala,body:JSON.stringify({message:'Perbarui data keluarga',content:base64(JSON.stringify(D)),sha})});
+   if(!h.ok)throw h.status;
+   delete localStorage.belumKirim;
+   sukses('Data terkirim. HP lain akan menerimanya dalam beberapa menit.','Terkirim');
+  }catch(e){pesan(typeof e==='number'?`GitHub menolak (kode ${e}). Periksa token dan izinnya.`:'Data tersimpan di HP ini, tetapi belum terkirim. Akan dicoba lagi saat online.')}
+ });
+}
+const simpanLokal=save;
+save=async()=>{const ok=await simpanLokal();if(ok&&admin&&localStorage.ghToken)terbitkan();return ok};
+addEventListener('online',()=>{if(admin&&localStorage.belumKirim&&localStorage.ghToken)terbitkan()});
+const menuLama=$('#menu').onclick;
+$('#menu').onclick=()=>{menuLama();if(!admin)return;
+ btn(localStorage.ghToken?'Ganti token GitHub':'Aktifkan kirim otomatis',async()=>{
+  if(!repoGH())return pesan('Buka aplikasi lewat alamat github.io terlebih dahulu.');
+  const t=await pesan('Tempel token GitHub Anda.',{judul:'Token GitHub',ikon:'🔑',ok:'Simpan',batal:1,isian:1});
+  if(!t)return;localStorage.ghToken=t.trim();terbitkan()});
+ if(localStorage.ghToken){
+  btn('Kirim data sekarang',terbitkan);
+  btn('Hapus token dari HP ini',()=>{delete localStorage.ghToken;dlg.close();sukses('Token dihapus.')});
+ }
+};
