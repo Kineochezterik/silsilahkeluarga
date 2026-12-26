@@ -256,9 +256,16 @@ function form(o,awal={},nikahDengan,induk){
   render();dlg.close();beres(o?'Perubahan data '+t.nama+' berhasil disimpan.':t.nama+' berhasil ditambahkan.')};
 }
 $('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=()=>fit();
-$('#q').onchange=e=>{const o=D.orang.find(x=>x.nama.toLowerCase().includes(e.target.value.toLowerCase()));if(!e.target.value)return;if(!o)return pesan('Nama "'+e.target.value+'" tidak ditemukan.');
+function keAnggota(e){
+ const q=e.target.value.trim().toLowerCase();if(!q)return;
+ const o=D.orang.find(x=>x.nama.trim().toLowerCase()===q)||D.orang.find(x=>x.nama.toLowerCase().includes(q));if(!o)return pesan('Nama "'+e.target.value+'" tidak ditemukan.');
+ e.target.blur();
+ if(v.s<1){v.s=1;move()} // perbesar supaya kartu yang dicari terbaca
  const el=$(`.p[data-id="${o.id}"]`),r=el.getBoundingClientRect(),w=view.getBoundingClientRect();
- v.x+=w.left+w.width/2-r.left-r.width/2;v.y+=w.top+w.height/3-r.top;move();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500);e.target.blur()};
+ v.x+=w.left+w.width/2-r.left-r.width/2;v.y+=w.top+w.height/3-r.top;move();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500)}
+$('#q').onchange=keAnggota;
+// memilih nama dari daftar saran langsung berpindah, tanpa perlu menekan Enter
+$('#q').oninput=e=>{if((!e.inputType||e.inputType==='insertReplacementText')&&D.orang.some(o=>o.nama===e.target.value))keAnggota(e)};
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let admin=false,lokal=null,terbit=null;
 const unduh=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='data.json';a.click();sukses('File data.json sedang diunduh.','Data disimpan')};
