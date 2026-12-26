@@ -297,9 +297,12 @@ function keAnggota(e){
 function pilihAnggota(daftar){
  const G=generasi(),nama=a=>a.filter(Boolean).map(x=>x.nama).join(' dan ');
  show(`<h3>${daftar.length} anggota ditemukan</h3><div class="act" style="display:grid;gap:8px"></div>`);
- daftar.forEach(o=>{const ortu=nama([by(o.ayah),by(o.ibu)]),teman=nama(pas(o.id)),asal=asalDari(o);
+ // warna bergantian dari palet, agar pilihan mudah dibedakan
+ const palet=[['#00995E','#fff'],['#FB7DA8','#2b0513'],['#552CB7','#fff'],['#FFC567','#2b1a00'],['#FD5A46','#210500'],['#058CD7','#fff']];
+ daftar.forEach((o,i)=>{const ortu=nama([by(o.ayah),by(o.ibu)]),teman=nama(pas(o.id)),asal=asalDari(o);
   btn('',()=>{dlg.close();keKartu(o.id)});
   const b=dlg.querySelector('.act').lastChild;b.style.textAlign='left';
+  const [latar,teks]=palet[i%palet.length];b.style.setProperty('background',latar,'important');b.style.setProperty('color',teks,'important');
   b.innerHTML=`<b>${esc(o.nama)}</b><br><small>${esc([ortu&&'Anak dari '+ortu,teman&&(o.jk==='P'?'Istri dari ':'Suami dari ')+teman,!dariLuar(o)&&'Generasi '+G[o.id],asal&&'Asal: '+asal].filter(Boolean).join(' · '))}</small>`});
  btn('Tutup',()=>dlg.close());
 }
@@ -504,7 +507,7 @@ warnaiTombol();
 function chatAdmin(o){
  if(!D.wa)return pesan('Nomor WhatsApp admin belum diisi. Admin dapat mengisinya di Menu admin.');
  const awal=o?`Halo Admin, data "${o.nama}" di Silsilah Keluarga perlu diperbaiki.\nYang salah: `:localStorage.drafChat||'Halo Admin, ';
- show(`<h3>Chat admin</h3><label for="isiChat">Pesan Anda</label><textarea id="isiChat"></textarea><p style="font-size:13px;color:var(--mut)">Setelah WhatsApp terbuka, tekan tombol kirim. Jika sedang offline, WhatsApp mengirimnya saat sudah online.</p><div class="row act"><a class="wa" id="kirimChat" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>`);
+ show(`<h3>Chat admin</h3><label for="isiChat">Pesan Anda</label><textarea id="isiChat"></textarea><p style="font-size:13px;color:var(--mut)">Jika Anda merasa data anggota keluarga ada yang salah, silakan hubungi Admin.</p><div class="row act"><a class="wa" id="kirimChat" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>`);
  const isi=$('#isiChat'),a=$('#kirimChat');
  const perbarui=()=>{a.href=`https://wa.me/${nomorWa(D.wa)}?text=${encodeURIComponent(isi.value.trim())}`;if(!o)localStorage.drafChat=isi.value};
  isi.value=awal;perbarui();isi.oninput=perbarui;
