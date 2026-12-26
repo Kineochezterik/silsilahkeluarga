@@ -59,7 +59,7 @@ const LK=130,CELAH=30,WARNA=['#c0392b','#1f6fb2','#2e8b57','#8e44ad','#d17a00','
 function render(){
  const G=generasi(),seen=new Set(),kartu=[],garis=[];
  const card=(o,ref)=>{const e=document.createElement('div');e.className=`p ${o.jk}${ref?' x':''}`;e.dataset.id=o.id;
-  e.innerHTML=`${foto(o)}<b>${esc(o.nama)}</b><small>Generasi ${G[o.id]}</small><small>${mati(o)?'✝ Meninggal':o.status?'● Hidup':''}</small>${o.asal?`<small>Asal: ${esc(o.asal)}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}`;
+  e.innerHTML=`${foto(o)}<b>${esc(o.nama)}</b>${dariLuar(o)?'':`<small>Generasi ${G[o.id]}</small>`}${lencana(o)}${o.asal?`<small>Asal: ${esc(o.asal)}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}`;
   kartu.push(e);return e};
  // satu kelompok = seseorang beserta semua pasangan yang saling terhubung
  const mitra=id=>[...pas(id),...D.orang.filter(k=>k.ayah===id||k.ibu===id).map(k=>by(k.ayah===id?k.ibu:k.ayah)).filter(Boolean)];
@@ -191,9 +191,17 @@ function akun(jenis,isi){
  return `<a class="wa ${jenis}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${cari?'Cari di':'Buka'} ${jenis==='fb'?'Facebook':'Instagram'} ${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ikon}</svg>${esc(label)}</a>`;
 }
 const mati=o=>o.status==='Meninggal'||o.status==='Almarhum';
+// ikon status: denyut jantung = hidup, lilin = meninggal
+const lencana=o=>mati(o)?'<span class="st wafat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 3 6 0 7-3-1-3-4 0-7zM9 12h6v9H9zM6 21h12"/></svg>Meninggal</span>':o.status?'<span class="st hidup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l2.500-7 5 14 2.500-7h5"/></svg>Hidup</span>':'';
+// pasangan dari luar keluarga: tidak punya orang tua di silsilah dan menikah dengan anggota keluarga
+function dariLuar(o){
+ const punyaOrtu=x=>by(x.ayah)||by(x.ibu);if(punyaOrtu(o))return false;
+ // bila keduanya tanpa orang tua (leluhur pertama), keluarga = yang pasangannya lebih banyak, lalu yang laki-laki
+ return pas(o.id).some(p=>punyaOrtu(p)||pas(p.id).length>pas(o.id).length||(pas(p.id).length===pas(o.id).length&&p.jk==='L'&&o.jk==='P'));
+}
 function detail(id){
  const o=by(id),names=a=>a.map(x=>esc(x.nama)).join(', ')||'-';
- show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${mati(o)?'Meninggal':o.status?'Masih hidup':'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
+ show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${lencana(o)||'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';render();detail(id);beres('Status '+o.nama+' berhasil diubah.')},'pri');
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
@@ -410,3 +418,8 @@ $('#menu').onclick=()=>{menuLama();if(!admin)return;
   btn('Hapus token dari HP ini',()=>{delete localStorage.ghToken;dlg.close();sukses('Token dihapus.')});
  }
 };
+
+// ===== File APK untuk dibagikan ke anggota keluarga =====
+const unduhApk=()=>kirim('Silsilah-Keluarga.apk','Silsilah-Keluarga.apk');
+if(navigator.userAgent.includes('SilsilahAPK'))$('#apk').hidden=true;
+else{$('#apk').onclick=unduhApk;addEventListener('appinstalled',unduhApk)}
