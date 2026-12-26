@@ -229,6 +229,12 @@ function detail(id){
  }
  btn('Tutup',()=>dlg.close());
 }
+// teruskan Asal ayah ke anak, cucu, dan seterusnya lewat garis laki-laki.
+// Yang diperbarui hanya Asal yang masih kosong atau sama dengan Asal lama ayahnya.
+function turunkanAsal(ayah,lama){
+ if(!ayah.asal)return;
+ D.orang.filter(k=>k.ayah===ayah.id&&k.asal!==ayah.asal&&(!k.asal||k.asal===lama)).forEach(k=>{const l=k.asal;k.asal=ayah.asal;turunkanAsal(k,l)});
+}
 function form(o,awal={},nikahDengan,induk){
  const d={jk:'L',status:'Hidup',...awal,...o};if(d.status==='Almarhum')d.status='Meninggal';
  const opt=(list,val)=>list.map(([k,t])=>`<option value="${esc(k)}"${k===(val||'')?' selected':''}>${esc(t)}</option>`).join('');
@@ -248,15 +254,24 @@ function form(o,awal={},nikahDengan,induk){
  if(pilih)pilih.onchange=()=>{const s=by(pilih.value);if(s)dlg.querySelector('[name=jk]').value=s.jk==='P'?'L':'P';
   ['ayah','ibu'].forEach(n=>{const el=dlg.querySelector(`[name=${n}]`);el.disabled=!!s;el.closest('label').style.display=s?'none':''})};
  [['ayah','ibu'],['ibu','ayah']].forEach(([x,y])=>{const el=dlg.querySelector(`[name=${x}]`),lain=dlg.querySelector(`[name=${y}]`);if(el)el.onchange=()=>{const p=pas(el.value)[0];if(p&&!lain.value&&[...lain.options].some(q=>q.value===p.id))lain.value=p.id}});
+ // Asal anak otomatis mengikuti Asal ayah (tetap bisa diubah manual)
+ const kolomAsal=dlg.querySelector('[name=asal]');let asalOtomatis='';
+ const isiAsal=()=>{const a=dlg.querySelector('[name=ayah]');
+  const id=induk?(by(induk).jk==='P'?dlg.querySelector('[name=lain]').value:induk):a&&!a.disabled?a.value:'';
+  if(kolomAsal.value&&kolomAsal.value!==asalOtomatis)return;
+  kolomAsal.value=asalOtomatis=by(id)?.asal||''};
+ ['ayah','ibu','lain','pasangan'].forEach(n=>dlg.querySelector(`[name=${n}]`)?.addEventListener('change',isiAsal));
+ isiAsal();
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
   const {lain,file,buang,pasangan,...isi}=Object.fromEntries(new FormData(e.target));
   if(induk)Object.assign(isi,by(induk).jk==='P'?{ibu:induk,ayah:lain}:{ayah:induk,ibu:lain});
   if(!isi.nama.trim())return;
   if(buang)isi.foto='';
   if(file?.size)try{isi.foto=await kecil(file)}catch{return pesan('Foto tidak bisa dibaca. Coba gambar JPG atau PNG.')}
-  const t=o||{id:uid()};Object.assign(t,isi);if(!o)D.orang.push(t);
+  const t=o||{id:uid()},asalLama=t.asal;Object.assign(t,isi);if(!o)D.orang.push(t);
   D.orang.forEach(k=>{if((t.jk==='P'&&k.ayah===t.id)||(t.jk==='L'&&k.ibu===t.id))[k.ayah,k.ibu]=[k.ibu,k.ayah]});
   const p=nikahDengan||pasangan;if(p&&!pas(t.id).some(x=>x.id===p))D.nikah.push({a:p,b:t.id});
+  turunkanAsal(t,asalLama);
   render();dlg.close();beres(o?'Perubahan data '+t.nama+' berhasil disimpan.':t.nama+' berhasil ditambahkan.')};
 }
 $('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=()=>fit();
