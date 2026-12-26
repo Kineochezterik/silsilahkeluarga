@@ -240,19 +240,24 @@ function form(o,awal={},nikahDengan,induk){
  show(`<form><h3>${o?'Ubah data':'Anggota baru'}</h3>${inp('nama','Nama')}${sel('status','Status',[['Hidup','Masih hidup'],['Meninggal','Meninggal'],['','Belum diisi']])}${inp('asal','Asal')}${inp('alamat','Alamat tempat tinggal')}
  <label>No. telepon (opsional)<input name="hp" type="tel" value="${esc(d.hp)}"></label>${inp('fb','Link profil Facebook (opsional, salin dari profilnya)')}${inp('ig','Nama pengguna atau link Instagram (opsional)')}<label>Foto profil (opsional)<input name="file" type="file" accept="image/*"></label>${d.foto?'<label><input name="buang" type="checkbox" style="width:auto"> Hapus foto</label>':''}
  ${sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${induk?(pas(induk).length>1?`<label>Anak dari ${esc(by(induk).nama)} dengan<select name="lain">${opt(pas(induk).map(x=>[x.id,x.nama]),pas(induk)[0].id)}</select></label>`:`<p>Orang tua: <b>${[by(induk),...pas(induk)].map(x=>esc(x.nama)).join(' dan ')}</b></p><input type="hidden" name="lain" value="${pas(induk)[0]?.id||''}">`):''}
+ ${o||nikahDengan||induk?'':sel('pasangan','Istri/Suami dari (kosongkan jika menambah anak)',[['','Bukan istri/suami'],...D.orang.map(x=>[x.id,x.nama])])}
  ${nikahDengan||induk||(o&&!o.ayah&&!o.ibu&&pas(o.id).length)?'':sel('ayah','Ayah',ortu('L'))+sel('ibu','Ibu',ortu('P'))}
  <p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
  $('#batal').onclick=()=>dlg.close();
+ // istri/suami dipilih: jenis kelamin disesuaikan, pilihan Ayah dan Ibu disembunyikan
+ const pilih=dlg.querySelector('[name=pasangan]');
+ if(pilih)pilih.onchange=()=>{const s=by(pilih.value);if(s)dlg.querySelector('[name=jk]').value=s.jk==='P'?'L':'P';
+  ['ayah','ibu'].forEach(n=>{const el=dlg.querySelector(`[name=${n}]`);el.disabled=!!s;el.closest('label').style.display=s?'none':''})};
  [['ayah','ibu'],['ibu','ayah']].forEach(([x,y])=>{const el=dlg.querySelector(`[name=${x}]`),lain=dlg.querySelector(`[name=${y}]`);if(el)el.onchange=()=>{const p=pas(el.value)[0];if(p&&!lain.value&&[...lain.options].some(q=>q.value===p.id))lain.value=p.id}});
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
-  const {lain,file,buang,...isi}=Object.fromEntries(new FormData(e.target));
+  const {lain,file,buang,pasangan,...isi}=Object.fromEntries(new FormData(e.target));
   if(induk)Object.assign(isi,by(induk).jk==='P'?{ibu:induk,ayah:lain}:{ayah:induk,ibu:lain});
   if(!isi.nama.trim())return;
   if(buang)isi.foto='';
   if(file?.size)try{isi.foto=await kecil(file)}catch{return pesan('Foto tidak bisa dibaca. Coba gambar JPG atau PNG.')}
   const t=o||{id:uid()};Object.assign(t,isi);if(!o)D.orang.push(t);
   D.orang.forEach(k=>{if((t.jk==='P'&&k.ayah===t.id)||(t.jk==='L'&&k.ibu===t.id))[k.ayah,k.ibu]=[k.ibu,k.ayah]});
-  const p=nikahDengan;if(p&&!pas(t.id).some(x=>x.id===p))D.nikah.push({a:p,b:t.id});
+  const p=nikahDengan||pasangan;if(p&&!pas(t.id).some(x=>x.id===p))D.nikah.push({a:p,b:t.id});
   render();dlg.close();beres(o?'Perubahan data '+t.nama+' berhasil disimpan.':t.nama+' berhasil ditambahkan.')};
 }
 $('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=()=>fit();
