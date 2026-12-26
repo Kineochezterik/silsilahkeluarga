@@ -356,7 +356,7 @@ async function fileIkon(){
  if(D.app?.logo)kirim(await ikonPenuh(D.app.logo),'icon-maskable-512.png');
  sukses('File nama dan ikon sedang diunduh.');
 }
-function mode(a){admin=a;D=(a?lokal||terbit:terbit||lokal)||contoh();if(a)lokal=D;$('#add').hidden=!a;$('#menu').textContent=a?'Menu admin':'Login admin';dlg.close();merek();render();awal()}
+function mode(a){admin=a;D=(a?lokal||terbit:terbit||lokal)||contoh();if(a)lokal=D;$('#add').hidden=!a;$('#chat').hidden=a;$('#menu').textContent=a?'Menu admin':'Login admin';dlg.close();merek();render();awal()}
 function login(){
  show(`<form><h3>Login admin</h3><label>Kata sandi<input type="password" id="pw" required></label><p class="row"><button class="pri">Masuk</button><button type="button" id="batal">Batal</button></p></form>`);
  mata($('#pw'));
@@ -505,7 +505,7 @@ warnaiTombol();
 
 // ===== Chat admin lewat WhatsApp (pesan saat offline ditahan WhatsApp lalu terkirim saat online) =====
 function chatAdmin(o){
- if(!D.wa)return pesan('Nomor WhatsApp admin belum diisi. Admin dapat mengisinya di Menu admin.');
+ if(!D.wa)return pesan('Nomor WhatsApp admin belum diisi.');
  const awal=o?`Halo Admin, data "${o.nama}" di Silsilah Keluarga perlu diperbaiki.\nYang salah: `:localStorage.drafChat||'Halo Admin, ';
  show(`<h3>Chat admin</h3><label for="isiChat">Pesan Anda</label><textarea id="isiChat"></textarea><p style="font-size:13px;color:var(--mut)">Jika Anda merasa data anggota keluarga ada yang salah, silakan hubungi Admin.</p><div class="row act"><a class="wa" id="kirimChat" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>`);
  const isi=$('#isiChat'),a=$('#kirimChat');
