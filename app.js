@@ -54,35 +54,95 @@ function generasi(){
   D.nikah.forEach(n=>{set(n.a,g[n.b]);set(n.b,g[n.a])});if(!ubah)break}
  return g;
 }
+// ===== Gambar pohon: setiap pasangan punya garis sendiri ke anak-anaknya =====
+const LK=130,CELAH=30,WARNA=['#c0392b','#1f6fb2','#2e8b57','#8e44ad','#d17a00','#00838f'];
 function render(){
- const G=generasi(),seen=new Set();
- const card=(o,ref)=>`<div class="p ${o.jk}${ref?' x':''}" data-id="${o.id}">${foto(o)}<b>${esc(o.nama)}</b><small>Generasi ${G[o.id]}</small><small>${mati(o)?'✝ Meninggal':o.status?'● Hidup':''}</small>${o.asal?`<small>Asal: ${esc(o.asal)}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}</div>`;
+ const G=generasi(),seen=new Set(),kartu=[],garis=[];
+ const card=(o,ref)=>{const e=document.createElement('div');e.className=`p ${o.jk}${ref?' x':''}`;e.dataset.id=o.id;
+  e.innerHTML=`${foto(o)}<b>${esc(o.nama)}</b><small>Generasi ${G[o.id]}</small><small>${mati(o)?'✝ Meninggal':o.status?'● Hidup':''}</small>${o.asal?`<small>Asal: ${esc(o.asal)}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}`;
+  kartu.push(e);return e};
  // satu kelompok = seseorang beserta semua pasangan yang saling terhubung
  const mitra=id=>[...pas(id),...D.orang.filter(k=>k.ayah===id||k.ibu===id).map(k=>by(k.ayah===id?k.ibu:k.ayah)).filter(Boolean)];
  const cluster=o=>{const c=[o];for(let i=0;i<c.length;i++)mitra(c[i].id).forEach(p=>c.includes(p)||c.push(p));return c};
- // pohon disusun sebagai elemen, bukan satu teks HTML: parser HTML membatasi kedalaman (rusak di atas ±128 generasi)
- const buat=(tag,isi='')=>{const e=document.createElement(tag);e.innerHTML=isi;return e};
+ let H=0,dasar=0;
+ const tampung=document.createElement('div');
+ const kelompok=(isi,x,y,lebar)=>{const d=document.createElement('div');d.className='cl';d.style.cssText=`left:${x}px;top:${y}px;width:${lebar}px;height:${H}px`;
+  isi.forEach(([e,dx])=>{e.style.left=dx+'px';e.style.height=H+'px';d.append(e)});tampung.append(d);dasar=Math.max(dasar,y+H)};
+ // node mengembalikan: lebar, titik tengah kartu orang tersebut (untuk garis dari orang tuanya), dan fungsi penempatan
  const node=o=>{
-  if(seen.has(o.id))return buat('li',card(o,1));
+  if(seen.has(o.id)){const e=card(o,1);return {w:LK,ax:LK/2,taruh:(x,y)=>kelompok([[e,0]],x,y,LK)}}
   const c=cluster(o);c.forEach(m=>seen.add(m.id));
-  const ids=c.map(m=>m.id),uni={};
-  D.orang.forEach(k=>{if(!ids.includes(k.ayah)&&!ids.includes(k.ibu))return;(uni[(k.ayah||'')+'|'+(k.ibu||'')]??=[]).push(k)});
-  D.nikah.forEach(n=>{if(!ids.includes(n.a))return;const [a,b]=by(n.a)?.jk==='P'?[n.b,n.a]:[n.a,n.b];uni[a+'|'+b]??=[]});
-  const li=buat('li',`<div class="cl">${c.map(m=>card(m)).join('')}</div>`),sub=buat('ul');
-  Object.entries(uni).forEach(([key,kids])=>{
-   const nm=key.split('|').map(i=>by(i)?.nama).filter(Boolean).map(esc).join(' ♥ ');
-   const pasangan=buat('li',`<div class="u">${nm}${kids.length?` (${kids.length} anak)`:''}</div>`);
-   if(kids.length){const anak=buat('ul');kids.forEach(k=>anak.append(node(k)));pasangan.append(anak)}
-   sub.append(pasangan)});
-  if(sub.children.length)li.append(sub);
-  return li;
+  // daftar pasangan (termasuk orang tua tunggal) beserta anaknya masing-masing
+  const uni=new Map();
+  const ambil=(a,b)=>{const ids=[a,b].filter(i=>c.includes(by(i))),k=[...ids].sort().join('|');
+   if(!uni.has(k))uni.set(k,{ids,anak:[]});return uni.get(k)};
+  D.nikah.forEach(n=>{if(c.includes(by(n.a))&&by(n.b))ambil(n.a,n.b)});
+  D.orang.forEach(k=>{if(c.includes(by(k.ayah))||c.includes(by(k.ibu)))ambil(k.ayah,k.ibu).anak.push(k)});
+  // susunan baris: orang dengan pasangan terbanyak di tengah, pasangannya di kiri dan kanan
+  const teman=m=>[...uni.values()].filter(u=>u.ids.length===2&&u.ids.includes(m.id)).map(u=>by(u.ids.find(i=>i!==m.id)));
+  const pusat=[...c].sort((a,b)=>teman(b).length-teman(a).length||(a.jk==='P')-(b.jk==='P'))[0];
+  const baris=[pusat],antre=[pusat];
+  while(antre.length){const m=antre.shift();let ke=0;
+   teman(m).filter(p=>!baris.includes(p)).forEach(p=>{
+    const i=baris.indexOf(m),kiri=m===pusat?teman(m).length>1&&ke++%2===0:i===0;
+    if(kiri)baris.splice(m===pusat?0:i,0,p);else if(m===pusat)baris.push(p);else baris.splice(i+1,0,p);
+    antre.push(p)})}
+  c.forEach(m=>baris.includes(m)||baris.push(m));
+  const tengah=i=>i*(LK+CELAH)+LK/2,lebarBaris=baris.length*(LK+CELAH)-CELAH;
+  // titik turun setiap pasangan; pasangan yang tidak bersebelahan dihubungkan lewat bawah kartu
+  let bawah=0;
+  const daftar=[...uni.values()].map(u=>{
+   const i=u.ids.map(id=>baris.indexOf(by(id))).sort((a,b)=>a-b);
+   if(i.length===1)return {...u,i,dx:tengah(i[0])};
+   if(i[1]-i[0]===1)return {...u,i,dx:tengah(i[0])+(LK+CELAH)/2};
+   const jauh=i[0]===baris.indexOf(pusat)?i[1]:i[0],arah=jauh===i[1]?-1:1;
+   return {...u,i,dx:tengah(jauh)+arah*(LK+CELAH)/2,lewat:bawah++};
+  }).sort((a,b)=>a.dx-b.dx);
+  daftar.forEach((u,n)=>u.warna=daftar.length>1?WARNA[n%WARNA.length]:'');
+  // anak dikelompokkan per pasangan, urutannya sama dengan urutan garis turun
+  const punya=daftar.filter(u=>u.anak.length);let lebarAnak=0;
+  punya.forEach((u,n)=>{if(n)lebarAnak+=50;u.awal=lebarAnak;
+   u.kid=u.anak.map((k,j)=>{if(j)lebarAnak+=24;const s=node(k);s.x=lebarAnak;lebarAnak+=s.w;return s});u.akhir=lebarAnak});
+  // geser barisan anak agar batas antar kelompok berada di antara titik turun pasangannya
+  let geser=0;
+  if(punya.length===1){const u=punya[0];geser=u.dx-(u.kid[0].x+u.kid[0].ax+u.kid.at(-1).x+u.kid.at(-1).ax)/2}
+  else if(punya.length)geser=punya.slice(1).reduce((t,u,n)=>t+(punya[n].dx+u.dx)/2-(punya[n].akhir+u.awal)/2,0)/(punya.length-1);
+  const kiri=Math.min(0,punya.length?geser:0),w=Math.max(lebarBaris,punya.length?geser+lebarAnak:0)-kiri;
+  const els=baris.map((m,i)=>{const e=card(m);
+   // tanda warna di kartu pasangan, sama dengan warna garisnya
+   const u=daftar.length>1&&m!==pusat&&daftar.find(u=>u.ids.includes(m.id)&&u.ids.includes(pusat.id));
+   if(u)e.style.borderBottom='5px solid '+u.warna;
+   return [e,tengah(i)-LK/2]});
+  return {w,ax:tengah(baris.indexOf(o))-kiri,taruh:(x,y)=>{
+   const x0=x-kiri;kelompok(els,x0,y,lebarBaris);
+   const rel=y+H+12+bawah*12,anakY=rel+Math.max(0,punya.length-1)*12+28;
+   daftar.forEach(u=>{
+    const dx=x0+u.dx;let mulai=y+H;
+    if(u.i.length===2){
+     if(u.lewat===undefined){mulai=y+H/2;garis.push([`M${x0+tengah(u.i[0])+LK/2} ${mulai}h${CELAH}`,u.warna])}
+     else{mulai=y+H+12+u.lewat*12;const geserPort=(u.lewat-(bawah-1)/2)*14;
+      garis.push([`M${x0+tengah(u.i[0])+geserPort} ${y+H}V${mulai}H${x0+tengah(u.i[1])+geserPort}V${y+H}`,u.warna])}
+     garis.push([`M${dx-4} ${mulai}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0`,u.warna,1]);
+    }
+    if(!u.anak.length)return;
+    const by0=rel+punya.indexOf(u)*12;
+    u.kid.forEach(s=>{const ax=x0+geser+s.x+s.ax;garis.push([`M${dx} ${mulai}V${by0}H${ax}V${anakY}`,u.warna]);s.taruh(x0+geser+s.x,anakY)});
+   });
+  }};
  };
  const akar=o=>!by(o.ayah)&&!by(o.ibu);
- const atas=buat('ul');atas.className='top';atas.style.cssText='padding:0;gap:30px';
- D.orang.filter(o=>cluster(o).every(akar)).forEach(o=>{if(!seen.has(o.id))atas.append(node(o))});
- D.orang.forEach(o=>{if(!seen.has(o.id))atas.append(node(o))});
- if(atas.children.length)$('#tree').replaceChildren(atas);else $('#tree').innerHTML='<p>Belum ada data.</p>';
- const top=$('#tree .top');if(top)top.querySelectorAll(':scope>li').forEach(li=>li.classList.add('root'));
+ const pohon=[];
+ D.orang.filter(o=>cluster(o).every(akar)).forEach(o=>{if(!seen.has(o.id))pohon.push(node(o))});
+ D.orang.forEach(o=>{if(!seen.has(o.id))pohon.push(node(o))});
+ if(!pohon.length)$('#tree').innerHTML='<p>Belum ada data.</p>';
+ else{
+  // ukur kartu tertinggi dulu supaya semua baris dan garis sejajar
+  const ukur=document.createElement('div');ukur.className='kanvas';ukur.append(...kartu);$('#tree').replaceChildren(ukur);
+  H=Math.max(...kartu.map(e=>e.offsetHeight));
+  let x=0;pohon.forEach(p=>{p.taruh(x,0);x+=p.w+60});
+  const lebar=x-60,svg=`<svg width="${lebar}" height="${dasar}" aria-hidden="true">${garis.map(([d,w,isi])=>`<path d="${d}" style="stroke:${w||'var(--line)'};fill:${isi?w||'var(--line)':'none'}"/>`).join('')}</svg>`;
+  ukur.style.cssText=`width:${lebar}px;height:${dasar}px`;ukur.innerHTML=svg;ukur.append(...tampung.children);
+ }
  $('#names').innerHTML=D.orang.map(o=>`<option value="${esc(o.nama)}">`).join('');
  $('#stat').textContent=`${D.orang.length} orang, ${Math.max(0,...Object.values(G))} generasi`;
 }
