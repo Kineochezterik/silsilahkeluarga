@@ -214,7 +214,6 @@ function detail(id){
  const o=by(id),names=a=>a.map(x=>esc(x.nama)).join(', ')||'-';
  show(`${foto(o).replace('class="foto','class="foto besar')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${lencana(o)||'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
  if(admin){
-  btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';render();detail(id);beres('Status '+o.nama+' berhasil diubah.')},'pri');
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
   btn('Tambah anak',()=>form(null,{},null,id));
   btn('Ubah data',()=>form(o));
