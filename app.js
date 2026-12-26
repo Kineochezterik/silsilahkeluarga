@@ -299,7 +299,7 @@ async function pasangIkon(logo){
  $('link[rel=apple-touch-icon]').href=ada?logo:sentuhAsal;
 }
 function merek(){
- const m=D.app||{},nama=m.nama||'Rahun Family';document.title=nama;pasangIkon(m.logo);
+ const m=D.app||{},nama=m.nama||'Silsilah Keluarga';document.title=nama;pasangIkon(m.logo);
  const h=$('h1');h.textContent=nama;
  const i=new Image();i.src=m.logo||'icon-192.png';i.alt='';i.style.cssText='width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px';i.onclick=()=>$('#menu').click();h.prepend(i);
 }
@@ -308,7 +308,7 @@ const foto=o=>o.foto&&/^data:image\//.test(o.foto)?`<img class="foto" src="${esc
 const kecil=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=240;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,240,240);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=u});
 const kirim=(url,nama)=>{const a=document.createElement('a');a.href=url;a.download=nama;a.click()};
 function formMerek(){
- show(`<form><h3>Nama dan logo</h3><label>Nama aplikasi<input id="an" required maxlength="30" value="${esc(D.app?.nama||'Rahun Family')}"></label><label>Logo / ikon (gambar persegi paling bagus)<input id="al" type="file" accept="image/*"></label><p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
+ show(`<form><h3>Nama dan logo</h3><label>Nama aplikasi<input id="an" required maxlength="30" value="${esc(D.app?.nama||'Silsilah Keluarga')}"></label><label>Logo / ikon (gambar persegi paling bagus)<input id="al" type="file" accept="image/*"></label><p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
  $('#batal').onclick=()=>dlg.close();
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
   const nama=$('#an').value.trim(),f=$('#al').files[0];if(!nama)return;
@@ -317,7 +317,7 @@ function formMerek(){
   D.app={nama,logo};merek();dlg.close();beres('Nama dan logo berhasil disimpan.')};
 }
 async function fileIkon(){
- const nama=D.app?.nama||'Rahun Family';
+ const nama=D.app?.nama||'Silsilah Keluarga';
  kirim(URL.createObjectURL(new Blob([JSON.stringify({name:nama,short_name:nama.slice(0,12),start_url:'./index.html',scope:'./',display:'standalone',background_color:'#e4f0ee',theme_color:'#c32148',icons:[192,512].map(n=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png'}))})],{type:'application/json'})),'manifest.json');
  if(D.app?.logo)for(const n of[192,512])kirim(await gambar(D.app.logo,n),`icon-${n}.png`);
  sukses('File nama dan ikon sedang diunduh.');
