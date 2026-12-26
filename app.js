@@ -233,6 +233,7 @@ function detail(id){
    render();detail(luar?luar[1].id:id);beres('Pasangan berhasil dilepas.','Berhasil dilepas')}));
   btn('Hapus orang',async()=>{if(!await pesan('Data '+o.nama+' akan dihapus dan tidak bisa dikembalikan.',{judul:'Hapus anggota?',ikon:SAMPAH,ok:'Hapus',batal:1}))return;D.orang=D.orang.filter(x=>x!==o);D.orang.forEach(k=>{if(k.ayah===id)k.ayah='';if(k.ibu===id)k.ibu=''});D.nikah=D.nikah.filter(n=>n.a!==id&&n.b!==id);render();dlg.close();beres(o.nama+' berhasil dihapus.','Berhasil dihapus')});
  }
+ if(!admin)btn('Lapor data salah',()=>chatAdmin(o));
  btn('Tutup',()=>dlg.close());
 }
 // teruskan Asal ayah ke anak, cucu, dan seterusnya lewat garis laki-laki.
@@ -492,9 +493,31 @@ if(navigator.userAgent.includes('SilsilahAPK'))$('#apk').hidden=true;
 else{$('#apk').onclick=unduhApk;addEventListener('appinstalled',unduhApk)}
 
 // ===== Warna tombol menurut fungsinya (warnanya ada di index.html) =====
-const WARNA_TOMBOL=[[/^Simpan file/,'kuning'],[/^Ganti kata sandi/,'jingga'],[/^(Ganti token|Aktifkan)/,'biru'],[/^Kirim data/,'hijau'],[/^(Batal|Jangan kirim)$/,'batal'],[/^Tambah/,'tambah'],[/^(Hapus|Keluar)/,'maroon'],
+const WARNA_TOMBOL=[[/^Chat admin/,'hijau'],[/^Lapor/,'jingga'],[/^Simpan file/,'kuning'],[/^Ganti kata sandi/,'jingga'],[/^(Ganti token|Aktifkan)/,'biru'],[/^Kirim data/,'hijau'],[/^(Batal|Jangan kirim)$/,'batal'],[/^Tambah/,'tambah'],[/^(Hapus|Keluar)/,'maroon'],
  [/^(Simpan|Masuk|Oke)/,'hijau'],[/^(Ubah|Ganti|Login|Menu)/,'ungu'],[/^Lepas/,'jingga'],[/^(Pulihkan|＋|－)/,'pink'],[/^Pas layar/,'kuning']];
 function warnaiTombol(){document.querySelectorAll('button:not(.mata)').forEach(b=>{
  b.dataset.w=b.id==='theme'?'kuning':(WARNA_TOMBOL.find(([pola])=>pola.test(b.textContent.trim()))||[,'biru'])[1]})}
 new MutationObserver(warnaiTombol).observe(document.body,{childList:true,subtree:true,characterData:true});
 warnaiTombol();
+
+// ===== Chat admin lewat WhatsApp (pesan saat offline ditahan WhatsApp lalu terkirim saat online) =====
+function chatAdmin(o){
+ if(!D.wa)return pesan('Nomor WhatsApp admin belum diisi. Admin dapat mengisinya di Menu admin.');
+ const awal=o?`Halo Admin, data "${o.nama}" di Silsilah Keluarga perlu diperbaiki.\nYang salah: `:localStorage.drafChat||'Halo Admin, ';
+ show(`<h3>Chat admin</h3><label for="isiChat">Pesan Anda</label><textarea id="isiChat"></textarea><p style="font-size:13px;color:var(--mut)">Setelah WhatsApp terbuka, tekan tombol kirim. Jika sedang offline, WhatsApp mengirimnya saat sudah online.</p><div class="row act"><a class="wa" id="kirimChat" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>`);
+ const isi=$('#isiChat'),a=$('#kirimChat');
+ const perbarui=()=>{a.href=`https://wa.me/${nomorWa(D.wa)}?text=${encodeURIComponent(isi.value.trim())}`;if(!o)localStorage.drafChat=isi.value};
+ isi.value=awal;perbarui();isi.oninput=perbarui;
+ a.onclick=e=>{if(!isi.value.trim()){e.preventDefault();pesan('Tulis pesan terlebih dahulu.')}};
+ btn('Tutup',()=>dlg.close());
+}
+$('#chat').onclick=()=>chatAdmin();
+function formNomorAdmin(){
+ show(`<form><h3>Nomor WhatsApp admin</h3><label>Contoh: 081234567890 (kosongkan untuk menonaktifkan)<input id="wa" type="tel" value="${esc(D.wa)}"></label><p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
+ $('#batal').onclick=()=>dlg.close();
+ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#wa').value.trim();
+  if(n&&nomorWa(n).length<9)return pesan('Nomor tidak valid.');
+  D.wa=n;dlg.close();beres('Nomor admin berhasil disimpan.')};
+}
+const menuChat=$('#menu').onclick;
+$('#menu').onclick=()=>{menuChat();if(admin)btn('Nomor WhatsApp admin',formNomorAdmin)};
