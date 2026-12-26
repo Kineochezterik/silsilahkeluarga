@@ -516,7 +516,7 @@ function chatAdmin(o){
 }
 $('#chat').onclick=()=>chatAdmin();
 function formNomorAdmin(){
- show(`<form><h3>Nomor WhatsApp admin</h3><label>Contoh: 081234567890 (kosongkan untuk menonaktifkan)<input id="wa" type="tel" value="${esc(D.wa)}"></label><p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
+ show(`<form><h3>Nomor WhatsApp admin</h3><label>Contoh: 081232476828 (kosongkan untuk menonaktifkan)<input id="wa" type="tel" value="${esc(D.wa)}"></label><p class="row"><button class="pri">Simpan</button><button type="button" id="batal">Batal</button></p></form>`);
  $('#batal').onclick=()=>dlg.close();
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#wa').value.trim();
   if(n&&nomorWa(n).length<9)return pesan('Nomor tidak valid.');
