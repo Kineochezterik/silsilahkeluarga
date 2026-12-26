@@ -111,6 +111,19 @@ h1,h3,.pop h3{color:#c32148}.dark h1,.dark h3,.dark .pop h3{color:#ff7a9c}
 <style>/* mode gelap: hitam dengan teks putih */
 .dark{--bg:#000;--card:#141414;--ink:#fff;--mut:#d6d6d6;--kaca:#161616;--tepi:rgba(255,255,255,.18);--bayang:0 8px 24px rgba(0,0,0,.6)}
 .dark body{background:#000}.dark h1,.dark h3,.dark .pop h3{color:#fff}.dark dialog{background:#111}</style>
+<style id="warna-tombol">
+button[data-w]{color:#fff!important;border-color:transparent!important;font-weight:700}
+button[data-w=batal]{background:#FF9D00!important;color:#1f1400!important}
+button[data-w=tambah]{background:#069494!important}
+button[data-w=maroon]{background:#c32148!important}
+button[data-w=hijau]{background:#00995E!important}
+#apk[data-w=biru],button[data-w=biru]{background:#058CD7!important}
+button[data-w=ungu]{background:#552CB7!important}
+button[data-w=jingga]{background:#FD5A46!important;color:#210500!important}
+button[data-w=pink]{background:#FB7DA8!important;color:#2b0513!important}
+button[data-w=kuning]{background:#FFC567!important;color:#2b1a00!important}
+#theme[data-w] svg{stroke:currentColor}
+</style>
 </head><body>
 <header><h1>🌳 Rahun Family</h1>
 <div class="row"><input id="q" list="names" placeholder="Cari nama" style="flex:1;min-width:120px"><datalist id="names"></datalist>

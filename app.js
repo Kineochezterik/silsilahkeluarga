@@ -441,3 +441,11 @@ $('#menu').onclick=()=>{menuLama();if(!admin)return;
 const unduhApk=()=>kirim('Silsilah-Keluarga.apk','Silsilah-Keluarga.apk');
 if(navigator.userAgent.includes('SilsilahAPK'))$('#apk').hidden=true;
 else{$('#apk').onclick=unduhApk;addEventListener('appinstalled',unduhApk)}
+
+// ===== Warna tombol menurut fungsinya (warnanya ada di index.html) =====
+const WARNA_TOMBOL=[[/^Simpan file/,'kuning'],[/^Ganti kata sandi/,'jingga'],[/^(Ganti token|Aktifkan)/,'biru'],[/^Kirim data/,'hijau'],[/^(Batal|Jangan kirim)$/,'batal'],[/^Tambah/,'tambah'],[/^(Hapus|Keluar)/,'maroon'],
+ [/^(Simpan|Masuk|Oke)/,'hijau'],[/^(Ubah|Ganti|Login|Menu)/,'ungu'],[/^Lepas/,'jingga'],[/^(Pulihkan|＋|－)/,'pink'],[/^Pas layar/,'kuning']];
+function warnaiTombol(){document.querySelectorAll('button:not(.mata)').forEach(b=>{
+ b.dataset.w=b.id==='theme'?'kuning':(WARNA_TOMBOL.find(([pola])=>pola.test(b.textContent.trim()))||[,'biru'])[1]})}
+new MutationObserver(warnaiTombol).observe(document.body,{childList:true,subtree:true,characterData:true});
+warnaiTombol();
