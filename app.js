@@ -57,6 +57,12 @@ function contoh(){
  O('c1','Tesa','P','bb','fj'),O('c2','Gilberto','L','bb','fj'),O('c3','Nanda','P','bb','fj'),O('c4','Kamei','L','bb','fj'),O('c5','Alexa','P','ta','fg')],
  nikah:[{a:'r',b:'e'},{a:'bb',b:'fj'},{a:'ta',b:'fg'}]};
 }
+// Asal mengikuti garis ayah. Bila ayah (dan leluhur ayah) belum punya Asal, dipakai Asal yang diisi sendiri.
+function asalDari(o,lewat=new Set()){
+ if(!o)return '';
+ lewat.add(o.id);const ayah=by(o.ayah);
+ return (ayah&&!lewat.has(ayah.id)&&asalDari(ayah,lewat))||o.asal||'';
+}
 function generasi(){
  const g={};D.orang.forEach(o=>g[o.id]=1);
  // berhenti bila tidak ada lagi yang berubah; batas jumlah orang hanya jaga-jaga bila datanya berputar
@@ -70,7 +76,7 @@ const LK=130,CELAH=30,WARNA=['#c0392b','#1f6fb2','#2e8b57','#8e44ad','#d17a00','
 function render(){
  const G=generasi(),seen=new Set(),kartu=[],garis=[];
  const card=(o,ref)=>{const e=document.createElement('div');e.className=`p ${o.jk}${ref?' x':''}`;e.dataset.id=o.id;
-  e.innerHTML=`${foto(o)}<b>${esc(o.nama)}</b>${dariLuar(o)?'':`<small>Generasi ${G[o.id]}</small>`}${lencana(o)}${o.asal?`<small>Asal: ${esc(o.asal)}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}`;
+  e.innerHTML=`${foto(o)}<b>${esc(o.nama)}</b>${dariLuar(o)?'':`<small>Generasi ${G[o.id]}</small>`}${lencana(o)}${asalDari(o)?`<small>Asal: ${esc(asalDari(o))}</small>`:''}${ref?'<small>(lihat di atas)</small>':''}`;
   kartu.push(e);return e};
  // satu kelompok = seseorang beserta semua pasangan yang saling terhubung
  const mitra=id=>[...pas(id),...D.orang.filter(k=>k.ayah===id||k.ibu===id).map(k=>by(k.ayah===id?k.ibu:k.ayah)).filter(Boolean)];
@@ -212,7 +218,7 @@ function dariLuar(o){
 }
 function detail(id){
  const o=by(id),names=a=>a.map(x=>esc(x.nama)).join(', ')||'-';
- show(`${foto(o).replace('class="foto','class="foto besar')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${lencana(o)||'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
+ show(`${foto(o).replace('class="foto','class="foto besar')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${lencana(o)||'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(asalDari(o)||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
  if(admin){
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
   btn('Tambah anak',()=>form(null,{},null,id));
@@ -254,12 +260,13 @@ function form(o,awal={},nikahDengan,induk){
  if(pilih)pilih.onchange=()=>{const s=by(pilih.value);if(s)dlg.querySelector('[name=jk]').value=s.jk==='P'?'L':'P';
   ['ayah','ibu'].forEach(n=>{const el=dlg.querySelector(`[name=${n}]`);el.disabled=!!s;el.closest('label').style.display=s?'none':''})};
  [['ayah','ibu'],['ibu','ayah']].forEach(([x,y])=>{const el=dlg.querySelector(`[name=${x}]`),lain=dlg.querySelector(`[name=${y}]`);if(el)el.onchange=()=>{const p=pas(el.value)[0];if(p&&!lain.value&&[...lain.options].some(q=>q.value===p.id))lain.value=p.id}});
- // Asal anak otomatis mengikuti Asal ayah (tetap bisa diubah manual)
+ // Asal mengikuti Asal ayah; bisa diisi manual hanya bila ayah belum punya Asal
  const kolomAsal=dlg.querySelector('[name=asal]');let asalOtomatis='';
  const isiAsal=()=>{const a=dlg.querySelector('[name=ayah]');
-  const id=induk?(by(induk).jk==='P'?dlg.querySelector('[name=lain]').value:induk):a&&!a.disabled?a.value:'';
-  if(kolomAsal.value&&kolomAsal.value!==asalOtomatis)return;
-  kolomAsal.value=asalOtomatis=by(id)?.asal||''};
+  const id=induk?(by(induk).jk==='P'?dlg.querySelector('[name=lain]').value:induk):a?(a.disabled?'':a.value):o?.ayah;
+  const ikut=asalDari(by(id));
+  if(ikut)kolomAsal.value=ikut;else if(asalOtomatis&&kolomAsal.value===asalOtomatis)kolomAsal.value='';
+  asalOtomatis=ikut;kolomAsal.readOnly=!!ikut};
  ['ayah','ibu','lain','pasangan'].forEach(n=>dlg.querySelector(`[name=${n}]`)?.addEventListener('change',isiAsal));
  isiAsal();
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();
