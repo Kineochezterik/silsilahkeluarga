@@ -1,4 +1,4 @@
-const C='silsilah-v30',F=['./','index.html','app.js','data.json','manifest.json','favicon.ico','icon-192.png','icon-512.png'];
+const C='silsilah-v34',F=['./','index.html','app.js','data.json','manifest.json','favicon.ico','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 // ambil versi terbaru bila online, pakai simpanan bila offline
 // permintaan ke situs lain (mis. GitHub API) tidak disentuh atau disimpan

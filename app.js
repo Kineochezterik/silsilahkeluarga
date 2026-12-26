@@ -11,7 +11,18 @@ function mata(input){
 }
 // ikon berhasil: gelembung kaca dengan tanda centang (gaya ada di index.html)
 const CENTANG='<span class="centang" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6 12.500l4 4 8-9"/></svg></span>';
-function pesan(teks,{judul='Perhatian',ikon='⚠️',ok='Oke',batal,isian,token,otomatis}={}){
+// ikon hapus: bentuknya sama dengan ikon berhasil, berwarna merah lembut
+const SAMPAH='<span class="centang buang" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span>';
+// ikon popup lain dalam gelembung kaca yang sama
+const gelembung=(kelas,d)=>`<span class="centang ${kelas}" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="${d}"/></svg></span>`;
+const PERHATIAN=gelembung('awas','M12 4L2.500 20h19zM12 10v4M12 17v.01');
+const PUTUS=gelembung('putus','M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20zM12 7l-2 4 4 2-2 4');
+const BERKAS=gelembung('berkas','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17v-5M9.500 14l2.500-2.500 2.500 2.500');
+const KUNCI=gelembung('kunci','M8 11a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM11 12l8-8M16 7l3 3');
+// siluet pengganti foto
+const SILUET={L:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.500"/><path d="M3.500 22c0-5 4-7.500 8.500-7.500s8.500 2.500 8.500 7.500z"/></svg>',
+ P:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.800" r="2.600"/><circle cx="12" cy="10" r="4.600"/><path d="M3.500 22c.500-5 4-6.500 6-6.500L12 18l2-2.500c2 0 5.500 1.500 6.500 6.500z"/></svg>'};
+function pesan(teks,{judul='Perhatian',ikon=PERHATIAN,ok='Oke',batal,isian,token,otomatis}={}){
  return new Promise(selesai=>{
   const d=document.createElement('dialog');d.className='pop';
   d.innerHTML=`<form method="dialog"><div class="ikon">${ikon}</div><h3></h3><p></p>${isian?`<input type="password" aria-label="${token?'Token GitHub':'Kata sandi baru'}" autocomplete="${token?'off':'new-password'}" autocapitalize="off" spellcheck="false">`:''}<div class="aksi">${batal?`<button type="button">${typeof batal==='string'?batal:'Batal'}</button>`:''}<button class="pri">${ok}</button></div></form>`;
@@ -201,7 +212,7 @@ function dariLuar(o){
 }
 function detail(id){
  const o=by(id),names=a=>a.map(x=>esc(x.nama)).join(', ')||'-';
- show(`${foto(o).replace('"foto"','"foto besar"')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${lencana(o)||'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
+ show(`${foto(o).replace('class="foto','class="foto besar')}<h3 style="text-align:center">${esc(o.nama)}</h3><table class="data"><tr><th>Status</th><td>:</td><td>${lencana(o)||'Belum diisi'}</td></tr><tr><th>Asal</th><td>:</td><td>${esc(o.asal||'-')}</td></tr><tr><th>Alamat tempat tinggal</th><td>:</td><td>${esc(o.alamat||'-')}</td></tr><tr><th>No. telepon</th><td>:</td><td>${o.hp?`<a class="wa" href="https://wa.me/${nomorWa(o.hp)}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(o.hp)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg>${esc(o.hp)}</a>`:'-'}</td></tr><tr><th>Facebook</th><td>:</td><td>${akun('fb',o.fb)}</td></tr><tr><th>Instagram</th><td>:</td><td>${akun('ig',o.ig)}</td></tr><tr><th>Ayah</th><td>:</td><td>${names([by(o.ayah)].filter(Boolean))}</td></tr><tr><th>Ibu</th><td>:</td><td>${names([by(o.ibu)].filter(Boolean))}</td></tr><tr><th>Pasangan</th><td>:</td><td>${names(pas(id))}</td></tr><tr><th>Anak</th><td>:</td><td>${names(D.orang.filter(k=>k.ayah===id||k.ibu===id))}</td></tr></table><div class="row act"></div>`);
  if(admin){
   btn(mati(o)?'Ubah status: masih hidup':'Ubah status: meninggal',()=>{o.status=mati(o)?'Hidup':'Meninggal';render();detail(id);beres('Status '+o.nama+' berhasil diubah.')},'pri');
   btn('Tambah Istri/Suami',()=>form(null,{jk:o.jk==='P'?'L':'P'},id));
@@ -211,11 +222,11 @@ function detail(id){
    // pasangan dari luar keluarga ikut dihapus, anaknya tetap ada
    const luar=[[p,o],[o,p]].find(([a,b])=>!a.ayah&&!a.ibu&&pas(a.id).length===1&&D.orang.every(k=>(k.ayah!==a.id&&k.ibu!==a.id)||k.ayah===b.id||k.ibu===b.id));
    const teks=luar?`${luar[0].nama} akan dihapus dari silsilah. Anaknya tetap tercatat pada ${luar[1].nama}.`:'Keduanya anggota keluarga, jadi datanya tetap ada. Hanya hubungan pernikahannya yang dilepas.';
-   if(!await pesan(teks,{judul:'Lepas pasangan?',ikon:'💔',ok:'Lepas',batal:1}))return;
+   if(!await pesan(teks,{judul:'Lepas pasangan?',ikon:PUTUS,ok:'Lepas',batal:1}))return;
    D.nikah=D.nikah.filter(n=>!((n.a===id&&n.b===p.id)||(n.b===id&&n.a===p.id)));
    if(luar){const x=luar[0].id;D.orang=D.orang.filter(k=>k.id!==x);D.orang.forEach(k=>{if(k.ayah===x)k.ayah='';if(k.ibu===x)k.ibu=''})}
    render();detail(luar?luar[1].id:id);beres('Pasangan berhasil dilepas.','Berhasil dilepas')}));
-  btn('Hapus orang',async()=>{if(!await pesan('Data '+o.nama+' akan dihapus dan tidak bisa dikembalikan.',{judul:'Hapus anggota?',ikon:'🗑️',ok:'Hapus',batal:1}))return;D.orang=D.orang.filter(x=>x!==o);D.orang.forEach(k=>{if(k.ayah===id)k.ayah='';if(k.ibu===id)k.ibu=''});D.nikah=D.nikah.filter(n=>n.a!==id&&n.b!==id);render();dlg.close();beres(o.nama+' berhasil dihapus.','Berhasil dihapus')});
+  btn('Hapus orang',async()=>{if(!await pesan('Data '+o.nama+' akan dihapus dan tidak bisa dikembalikan.',{judul:'Hapus anggota?',ikon:SAMPAH,ok:'Hapus',batal:1}))return;D.orang=D.orang.filter(x=>x!==o);D.orang.forEach(k=>{if(k.ayah===id)k.ayah='';if(k.ibu===id)k.ibu=''});D.nikah=D.nikah.filter(n=>n.a!==id&&n.b!==id);render();dlg.close();beres(o.nama+' berhasil dihapus.','Berhasil dihapus')});
  }
  btn('Tutup',()=>dlg.close());
 }
@@ -267,7 +278,7 @@ function merek(){
  const i=new Image();i.src=m.logo||'icon-192.png';i.alt='';i.style.cssText='width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px';i.onclick=()=>$('#menu').click();h.prepend(i);
 }
 const gambar=(src,n)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=n;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,n,n);ok(c.toDataURL('image/png'))};i.onerror=no;i.src=src});
-const foto=o=>o.foto&&/^data:image\//.test(o.foto)?`<img class="foto" src="${esc(o.foto)}" alt="Foto ${esc(o.nama)}">`:`<div class="foto">${o.jk==='P'?'👩':'👨'}</div>`;
+const foto=o=>o.foto&&/^data:image\//.test(o.foto)?`<img class="foto" src="${esc(o.foto)}" alt="Foto ${esc(o.nama)}">`:`<div class="foto${o.jk==='P'?' P':''}">${SILUET[o.jk==='P'?'P':'L']}</div>`;
 const kecil=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=240;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,240,240);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=u});
 const kirim=(url,nama)=>{const a=document.createElement('a');a.href=url;a.download=nama;a.click()};
 function formMerek(){
@@ -281,7 +292,7 @@ function formMerek(){
 }
 async function fileIkon(){
  const nama=D.app?.nama||'Rahun Family';
- kirim(URL.createObjectURL(new Blob([JSON.stringify({name:nama,short_name:nama.slice(0,12),start_url:'./index.html',scope:'./',display:'standalone',background_color:'#e8dfc8',theme_color:'#5a2e14',icons:[192,512].map(n=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png'}))})],{type:'application/json'})),'manifest.json');
+ kirim(URL.createObjectURL(new Blob([JSON.stringify({name:nama,short_name:nama.slice(0,12),start_url:'./index.html',scope:'./',display:'standalone',background_color:'#e4f0ee',theme_color:'#c32148',icons:[192,512].map(n=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png'}))})],{type:'application/json'})),'manifest.json');
  if(D.app?.logo)for(const n of[192,512])kirim(await gambar(D.app.logo,n),`icon-${n}.png`);
  sukses('File nama dan ikon sedang diunduh.');
 }
@@ -304,10 +315,10 @@ $('#menu').onclick=()=>{
  if(!admin)return login();
  show('<h3>Menu admin</h3><div class="row act"></div>');
  btn('Simpan data untuk pengguna',unduh,'pri');
- btn('Pulihkan dari file',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const x=JSON.parse(await i.files[0].text());if(!Array.isArray(x.orang)||!Array.isArray(x.nikah)||x.orang.some(o=>!/^[\w-]+$/.test(o.id)||!['L','P'].includes(o.jk)))throw 0;if(await pesan('Semua data diganti dengan isi file ini.',{judul:'Pulihkan data?',ikon:'📂',ok:'Ganti',batal:1})){D=lokal=x;merek();render();fit();dlg.close();beres('Data berhasil dipulihkan dari file.','Berhasil dipulihkan')}}catch{pesan('File tidak valid')}};i.click()});
+ btn('Pulihkan dari file',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const x=JSON.parse(await i.files[0].text());if(!Array.isArray(x.orang)||!Array.isArray(x.nikah)||x.orang.some(o=>!/^[\w-]+$/.test(o.id)||!['L','P'].includes(o.jk)))throw 0;if(await pesan('Semua data diganti dengan isi file ini.',{judul:'Pulihkan data?',ikon:BERKAS,ok:'Ganti',batal:1})){D=lokal=x;merek();render();fit();dlg.close();beres('Data berhasil dipulihkan dari file.','Berhasil dipulihkan')}}catch{pesan('File tidak valid')}};i.click()});
  btn('Ubah nama dan logo',formMerek);
  btn('Simpan file nama dan ikon',fileIkon);
- btn('Ganti kata sandi',async()=>{const p=await pesan('Minimal 6 karakter.',{judul:'Kata sandi baru',ikon:'🔑',ok:'Simpan',batal:1,isian:1});if(p===false)return;if(p.length<6)return pesan('Terlalu pendek');D.sandi=await hash(p);if(await save())pesan('Kata sandi diganti. Simpan data untuk pengguna, lalu unggah agar berlaku di HP lain.',{judul:'Berhasil',ikon:CENTANG})});
+ btn('Ganti kata sandi',async()=>{const p=await pesan('Minimal 6 karakter.',{judul:'Kata sandi baru',ikon:KUNCI,ok:'Simpan',batal:1,isian:1});if(p===false)return;if(p.length<6)return pesan('Terlalu pendek');D.sandi=await hash(p);if(await save())pesan('Kata sandi diganti. Simpan data untuk pengguna, lalu unggah agar berlaku di HP lain.',{judul:'Berhasil',ikon:CENTANG})});
  btn('Keluar',()=>{mode(false);sukses('Anda sudah keluar dari admin.')});
  btn('Tutup',()=>dlg.close());
 };
@@ -404,7 +415,7 @@ const menuLama=$('#menu').onclick;
 $('#menu').onclick=()=>{menuLama();if(!admin)return;
  btn(localStorage.ghToken?'Ganti token GitHub':'Aktifkan kirim otomatis',async()=>{
   if(!repoGH())return pesan('Buka aplikasi lewat alamat github.io terlebih dahulu.');
-  const isian=await pesan('Tempel token GitHub Anda.',{judul:'Token GitHub',ikon:'🔑',ok:'Simpan',batal:1,isian:1,token:1});
+  const isian=await pesan('Tempel token GitHub Anda.',{judul:'Token GitHub',ikon:KUNCI,ok:'Simpan',batal:1,isian:1,token:1});
   if(!isian)return;
   // buang spasi, baris baru, dan karakter tak terlihat yang sering ikut tersalin di HP
   const t=isian.replace(/[\s\u200B-\u200D\u2060\uFEFF"']/g,'');
