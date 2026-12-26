@@ -31,6 +31,7 @@ dialog input,dialog select{width:100%;background:var(--bg)}
 <style>.foto{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 6px;background:var(--bg);font-size:32px;line-height:60px;text-align:center}.foto.besar{width:130px;height:130px;font-size:70px;line-height:130px}</style>
 <style>.wa{display:inline-flex;align-items:center;gap:8px;margin:2px 0;padding:6px 14px;border-radius:999px;background:#1f7a4d;color:#fff;text-decoration:none;font-weight:700}.wa svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}</style>
 <style>.st{display:flex;width:max-content;align-items:center;gap:4px;margin:4px auto 0;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}.st svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.st.hidup{background:linear-gradient(135deg,#34b27b,#1d7a55)}.st.wafat{background:linear-gradient(135deg,#6b6472,#35303d)}.st.wafat svg{color:#ffd27a}.data .st{margin:0}</style>
+<style>#apk{background:#00796b!important;border-color:#00796b!important;color:#fff;font-weight:700}</style>
 <style id="glass">
 /* tampilan glassmorphism soft UI; hapus blok ini untuk kembali ke tampilan lama */
 :root{--bg:#efe6da;--card:#fffaf2;--ink:#3d2b1f;--mut:#705238;--line:#b59a78;--acc:#8b4513;
@@ -89,7 +90,7 @@ html:not(.dark) .pri{border-color:#7a3b12}
 <header><h1>🌳 Rahun Family</h1>
 <div class="row"><input id="q" list="names" placeholder="Cari nama" style="flex:1;min-width:120px"><datalist id="names"></datalist>
 <button class="pri" id="add" hidden>Tambah anggota</button><button id="theme" aria-label="Mode gelap atau terang">🌓</button></div>
-<div class="row" style="margin-top:6px"><button id="zi" aria-label="Perbesar">＋</button><button id="zo" aria-label="Perkecil">－</button><button id="fit">Pas layar</button><button id="apk">⬇ APK</button><button id="menu" hidden>Login admin</button><span id="stat" style="font-size:12px"></span></div></header>
+<div class="row" style="margin-top:6px"><button id="zi" aria-label="Perbesar">＋</button><button id="zo" aria-label="Perkecil">－</button><button id="fit">Pas layar</button><button id="apk">⬇ Download Aplikasi nya</button><button id="menu" hidden>Login admin</button><span id="stat" style="font-size:12px"></span></div></header>
 <div id="view"><div id="tree"></div></div>
 <dialog id="dlg"></dialog>
 <script src="app.js?v=26"></script></body></html>
