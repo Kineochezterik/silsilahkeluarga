@@ -282,7 +282,9 @@ function form(o,awal={},nikahDengan,induk){
   render();dlg.close();beres(o?'Perubahan data '+t.nama+' berhasil disimpan.':t.nama+' berhasil ditambahkan.')};
 }
 $('#add').onclick=()=>form();$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#fit').onclick=()=>fit();
+let cariTerakhir;
 function keAnggota(e){
+ cariTerakhir=e.target.value;
  const q=e.target.value.trim().toLowerCase();if(!q)return;
  const o=D.orang.find(x=>x.nama.trim().toLowerCase()===q)||D.orang.find(x=>x.nama.toLowerCase().includes(q));if(!o)return pesan('Nama "'+e.target.value+'" tidak ditemukan.');
  e.target.blur();
@@ -290,6 +292,8 @@ function keAnggota(e){
  const el=$(`.p[data-id="${o.id}"]`),r=el.getBoundingClientRect(),w=view.getBoundingClientRect();
  v.x+=w.left+w.width/2-r.left-r.width/2;v.y+=w.top+w.height/3-r.top;move();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500)}
 $('#q').onchange=keAnggota;
+// Enter pada nama yang sama tidak memicu onchange, jadi ditangani di sini
+$('#q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value===cariTerakhir)keAnggota(e)};
 // memilih nama dari daftar saran langsung berpindah, tanpa perlu menekan Enter
 $('#q').oninput=e=>{if((!e.inputType||e.inputType==='insertReplacementText')&&D.orang.some(o=>o.nama===e.target.value))keAnggota(e)};
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -323,10 +327,14 @@ function formMerek(){
   if(f){const u=URL.createObjectURL(f);try{logo=await gambar(u,512)}catch{return pesan('Gambar tidak bisa dibaca')}finally{URL.revokeObjectURL(u)}}
   D.app={nama,logo};merek();dlg.close();beres('Nama dan logo berhasil disimpan.')};
 }
+// ikon maskable: logo di tengah latar putih supaya tidak terpotong
+const ikonPenuh=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=512;
+ x.fillStyle='#fff';x.fillRect(0,0,512,512);x.drawImage(i,82,82,348,348);ok(c.toDataURL('image/png'))};i.onerror=no;i.src=src});
 async function fileIkon(){
  const nama=D.app?.nama||'Silsilah Keluarga';
- kirim(URL.createObjectURL(new Blob([JSON.stringify({name:nama,short_name:nama.slice(0,12),start_url:'./index.html',scope:'./',display:'standalone',background_color:'#e4f0ee',theme_color:'#c32148',icons:[192,512].map(n=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png'}))})],{type:'application/json'})),'manifest.json');
+ kirim(URL.createObjectURL(new Blob([JSON.stringify({name:nama,short_name:nama.slice(0,12),start_url:'./index.html',scope:'./',display:'standalone',background_color:'#e4f0ee',theme_color:'#c32148',icons:[...[192,512].map(n=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png'})),{src:'icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]})],{type:'application/json'})),'manifest.json');
  if(D.app?.logo)for(const n of[192,512])kirim(await gambar(D.app.logo,n),`icon-${n}.png`);
+ if(D.app?.logo)kirim(await ikonPenuh(D.app.logo),'icon-maskable-512.png');
  sukses('File nama dan ikon sedang diunduh.');
 }
 function mode(a){admin=a;D=(a?lokal||terbit:terbit||lokal)||contoh();if(a)lokal=D;$('#add').hidden=!a;$('#menu').textContent=a?'Menu admin':'Login admin';dlg.close();merek();render();awal()}
