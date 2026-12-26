@@ -286,10 +286,25 @@ let cariTerakhir;
 function keAnggota(e){
  cariTerakhir=e.target.value;
  const q=e.target.value.trim().toLowerCase();if(!q)return;
- const o=D.orang.find(x=>x.nama.trim().toLowerCase()===q)||D.orang.find(x=>x.nama.toLowerCase().includes(q));if(!o)return pesan('Nama "'+e.target.value+'" tidak ditemukan.');
+ let cocok=D.orang.filter(x=>x.nama.trim().toLowerCase()===q);
+ if(!cocok.length)cocok=D.orang.filter(x=>x.nama.toLowerCase().includes(q));
+ if(!cocok.length)return pesan('Nama "'+e.target.value+'" tidak ditemukan.');
  e.target.blur();
+ if(cocok.length===1)keKartu(cocok[0].id);else pilihAnggota(cocok);
+}
+// lebih dari satu nama cocok: tampilkan semuanya beserta pembedanya
+function pilihAnggota(daftar){
+ const G=generasi(),nama=a=>a.filter(Boolean).map(x=>x.nama).join(' dan ');
+ show(`<h3>${daftar.length} anggota ditemukan</h3><div class="act" style="display:grid;gap:8px"></div>`);
+ daftar.forEach(o=>{const ortu=nama([by(o.ayah),by(o.ibu)]),teman=nama(pas(o.id)),asal=asalDari(o);
+  btn('',()=>{dlg.close();keKartu(o.id)});
+  const b=dlg.querySelector('.act').lastChild;b.style.textAlign='left';
+  b.innerHTML=`<b>${esc(o.nama)}</b><br><small>${esc([ortu&&'Anak dari '+ortu,teman&&(o.jk==='P'?'Istri dari ':'Suami dari ')+teman,!dariLuar(o)&&'Generasi '+G[o.id],asal&&'Asal: '+asal].filter(Boolean).join(' · '))}</small>`});
+ btn('Tutup',()=>dlg.close());
+}
+function keKartu(id){
  if(v.s<1){v.s=1;move()} // perbesar supaya kartu yang dicari terbaca
- const el=$(`.p[data-id="${o.id}"]`),r=el.getBoundingClientRect(),w=view.getBoundingClientRect();
+ const el=$(`.p[data-id="${id}"]`),r=el.getBoundingClientRect(),w=view.getBoundingClientRect();
  v.x+=w.left+w.width/2-r.left-r.width/2;v.y+=w.top+w.height/3-r.top;move();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),2500)}
 $('#q').onchange=keAnggota;
 // Enter pada nama yang sama tidak memicu onchange, jadi ditangani di sini
